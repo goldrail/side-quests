@@ -63,3 +63,15 @@ test('votes, likes and nudges are only yours to make', async () => {
   await yes(setDoc(doc(d, 'crews/c/nudges/d_bob_ann'), { from: 'ann', to: 'bob', date: 'd' })); await no(setDoc(doc(d, 'crews/c/nudges/d_zed_ann'), { from: 'ann', to: 'zed', date: 'd' }));
   await yes(getDocs(query(collection(as('bob'), 'crews/c/nudges'), where('to', '==', 'bob'), where('date', '==', 'd'))));
 });
+
+test('clips stay sealed like photos, and only small real ones get in', async () => {
+  const opens = soon(), film = (o = {}) => ({ uid: 'ann', date: photo('ann', opens).date, opens, type: 'video/mp4', film: Bytes.fromUint8Array(new Uint8Array(2000)), ...o }), at = u => doc(as(u), 'crews/c/clips', ID('ann'));
+  await yes(setDoc(at('ann'), film())); await no(getDoc(at('bob'))); await yes(getDoc(at('ann'))); await no(setDoc(at('ann'), film({ type: 'text/html' }))); await no(setDoc(at('ann'), film({ film: Bytes.fromUint8Array(new Uint8Array(960000)) })));
+  await no(setDoc(at('bob'), film())); await no(deleteDoc(at('bob')));
+  await admin(d => setDoc(doc(d, 'crews/c/clips', ID('ann')), film({ opens: past }))); await yes(getDoc(at('bob'))); await no(getDoc(at('zed'))); await no(setDoc(at('ann'), film())); await yes(deleteDoc(at('ann')));
+});
+test('hypes are only yours to give', async () => {
+  const id = u => `${ID('bob')}_${u}`, h = u => ({ uid: u, week: '2026-12-28', done: ID('bob') });
+  await yes(setDoc(doc(as('ann'), 'crews/c/hypes', id('ann')), h('ann'))); await no(setDoc(doc(as('ann'), 'crews/c/hypes', id('bob')), h('bob'))); await no(setDoc(doc(as('zed'), 'crews/c/hypes', id('zed')), h('zed')));
+  await yes(getDoc(doc(as('bob'), 'crews/c/hypes', id('ann')))); await no(deleteDoc(doc(as('bob'), 'crews/c/hypes', id('ann')))); await yes(deleteDoc(doc(as('ann'), 'crews/c/hypes', id('ann'))));
+});

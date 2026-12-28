@@ -13,7 +13,7 @@ import config, { practice } from './firebase-config.js';
 import { blank, at, changed, now } from './state.js';
 import { TZ, dayKey, monday, opensAt, weekNo, weekday } from './time.js';
 import { questFor } from './quests.js';
-import { xpOf, streak } from './progress.js';
+import { xpOf, weekXp, streak } from './progress.js';
 
 export const canLogin = !!config && !window.claude;
 export let S = blank();
@@ -43,6 +43,7 @@ export function whyNot(e) {
   if (/unauthorized-domain/.test(c)) return 'This website isn’t on the allowed list in Firebase yet.';
   if (/operation-not-allowed|configuration-not-found/.test(c)) return 'Google login isn’t turned on in Firebase yet.';
   if (/network|unavailable/.test(c)) return 'Can’t connect. Check your internet and try again.';
+  if (/resource-exhausted/.test(c)) return 'The app hit its free limit for today. Try again tomorrow.';
   return 'That didn’t work. Try again in a minute.';
 }
 
@@ -51,7 +52,7 @@ const pair = (a, b) => (a < b ? [a, b] : [b, a]), linkTo = id => ref('links', pa
 const read = async (...p) => { const d = await fb.getDoc(ref(...p)); return d.exists() ? d.data() : null; };
 // Other people's browsers wrote this, so only keep the shapes we expect
 const num = (n, most) => Math.max(0, Math.min(most, Math.round(Number(n)) || 0));
-const clean = p => p && { username: String(p.username).slice(0, 15), name: String(p.name).slice(0, 24), color: num(p.color, 7), xp: num(p.xp, 1e7), streak: num(p.streak, 99999), last: String(p.last || '') };
+const clean = p => p && { username: String(p.username).slice(0, 15), name: String(p.name).slice(0, 24), color: num(p.color, 7), xp: num(p.xp, 1e7), streak: num(p.streak, 99999), last: String(p.last || ''), wk: String(p.wk || ''), wxp: num(p.wxp, 999) };
 const stamp = ms => fb.Timestamp.fromMillis(ms);
 const secret = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 
@@ -67,7 +68,7 @@ export async function start() {
   const watch = (what, use) => new Promise((ok, no) => { let live = false; stops.push(fb.onSnapshot(what, d => { use(d); if (!live) { live = true; ok(); } changed(); }, e => { console.error(e); if (!live) no(e); })); });
   try {
     await Promise.all([
-      watch(ref('users', uid()), d => { const u = d.data() || {}; Object.assign(S.me, { days: u.days || {}, used: num(u.used, 9999), sea: u.sea || 'sun', was: u.was || [] }); }),
+      watch(ref('users', uid()), d => { const u = d.data() || {}; Object.assign(S.me, { days: u.days || {}, used: num(u.used, 9999), sea: u.sea || 'sun', place: String(u.place || ''), was: u.was || [] }); }),
       watch(ref('people', uid()), d => { if (d.exists()) { const p = clean(d.data()); Object.assign(S.me, p); S.people[uid()] = p; } else S.me.username = ''; }),
       watch(fb.query(sub('crews'), fb.where('members', 'array-contains', uid())), d => {
         S.crews = d.docs.map(x => ({ id: x.id, ...x.data() })).sort((a, b) => a.made.localeCompare(b.made) || a.id.localeCompare(b.id));
@@ -93,12 +94,13 @@ export function watch(cid, week) {
   const when = fb.where('opens', '==', stamp(opens));
   if (!had && crew) {
     on(fb.query(sub('crews', cid, 'done'), when), l => { S.done[key] = l.map(d => { const x = d.data(); return { uid: x.uid, date: x.date, late: x.late, at: x.at.toMillis() }; }); });
+    on(fb.query(sub('crews', cid, 'hypes'), fb.where('week', '==', week)), l => { S.hypes[key] = l.map(d => d.data()); });
     on(fb.query(sub('crews', cid, 'nudges'), fb.where('to', '==', uid()), fb.where('date', '==', dayKey(now(), tz))), l => { S.nudges = l.map(d => ({ id: d.id, cid, ...d.data() })); });
   }
   if (!open) return;
   on(fb.query(sub('crews', cid, 'photos'), when), l => {
     const old = Object.fromEntries((S.photos[key] || []).map(p => [p.id, p]));
-    S.photos[key] = l.map(d => { const x = d.data(); meet(x.uid); return old[d.id] || { id: d.id, cid, uid: x.uid, date: x.date, cap: String(x.cap), at: x.at.toMillis(), src: link(x.pic) }; });
+    S.photos[key] = l.map(d => { const x = d.data(); meet(x.uid); return old[d.id] || { id: d.id, cid, uid: x.uid, date: x.date, cap: String(x.cap), at: x.at.toMillis(), vid: x.vid === true, src: link(x.pic) }; });
   });
   if (!crew) return;
   const same = fb.where('week', '==', week);
@@ -106,7 +108,7 @@ export function watch(cid, week) {
   on(fb.query(sub('crews', cid, 'likes'), same), l => { S.likes[key] = l.map(d => d.data()); });
 }
 const link = b => URL.createObjectURL(new Blob([b.toUint8Array()], { type: 'image/jpeg' }));
-function forget(cid) { for (const [k, w] of watching) if (k.startsWith(cid + '/')) { w.stops.forEach(f => f()); watching.delete(k); for (const l of ['done', 'photos', 'votes', 'likes']) delete S[l][k]; } }
+function forget(cid) { for (const [k, w] of watching) if (k.startsWith(cid + '/')) { w.stops.forEach(f => f()); watching.delete(k); for (const l of ['done', 'photos', 'votes', 'likes', 'hypes']) delete S[l][k]; } }
 
 // ---- you ----
 export const whoIs = async name => (await read('usernames', name))?.uid || null;
@@ -116,8 +118,10 @@ export async function saveProfile({ name, username, color }) {
   b.set(ref('people', uid()), { username, name, color, ...score(S.me.days) });
   await b.commit(); S.stage = 'ready'; changed();
 }
-const score = days => { const s = streak(days, dayKey(now(), TZ)); return { xp: xpOf(days), streak: s.count, last: Object.keys(days).sort().pop() || '' }; };
+const score = days => { const s = streak(days, dayKey(now(), TZ)); const wk = monday(dayKey(now(), TZ)); return { xp: xpOf(days, uid()), streak: s.count, last: Object.keys(days).sort().pop() || '', wk, wxp: weekXp(days, uid(), wk) }; };
 export const setSea = sea => fb.setDoc(ref('users', uid()), { sea }, { merge: true });
+// Only you can read this. It just picks better hints
+export const setPlace = place => fb.setDoc(ref('users', uid()), { place }, { merge: true });
 
 // ---- friends ----
 export const ask = id => fb.setDoc(linkTo(id), { members: pair(uid(), id), from: uid(), status: 'asked' });
@@ -159,12 +163,13 @@ export async function pick(cid, date, id) { const b = fb.writeBatch(db); b.updat
 // ---- quests ----
 // Goes to every crew of yours that has this same quest that day
 const sameQuest = (cid, date) => { const w = weekNo(monday(date)), d = weekday(date), q = c => questFor(w, d, c.picks[date]).id, mine = q(mineCrew(cid)); return S.crews.filter(c => q(c) === mine && opensAt(monday(date), c.tz) > now() + 5000); };
-export async function seal({ cid, date, blob, cap, late }) {
-  const pic = fb.Bytes.fromUint8Array(new Uint8Array(await blob.arrayBuffer())), id = `${date}_${uid()}`, b = fb.writeBatch(db), when = stamp(now());
+export async function seal({ cid, date, blob, cap, late, clip }) {
+  const bytes = async b => fb.Bytes.fromUint8Array(new Uint8Array(await b.arrayBuffer())), pic = await bytes(blob), film = clip && await bytes(clip), id = `${date}_${uid()}`, b = fb.writeBatch(db), when = stamp(now());
   for (const c of sameQuest(cid, date)) {
     const opens = stamp(opensAt(monday(date), c.tz));
     b.set(ref('crews', c.id, 'done', id), { uid: uid(), date, opens, late, at: when });
-    b.set(ref('crews', c.id, 'photos', id), { uid: uid(), date, opens, at: when, cap, pic });
+    b.set(ref('crews', c.id, 'photos', id), { uid: uid(), date, opens, at: when, cap, pic, ...(film ? { vid: true } : {}) });
+    if (film) b.set(ref('crews', c.id, 'clips', id), { uid: uid(), date, opens, type: clip.type, film }); else b.delete(ref('crews', c.id, 'clips', id));
   }
   const worth = S.me.days[date] === 1 ? 1 : late ? .5 : 1, days = { ...S.me.days, [date]: worth };
   b.set(ref('users', uid()), { days: { [date]: worth } }, { merge: true });
@@ -173,16 +178,25 @@ export async function seal({ cid, date, blob, cap, late }) {
 }
 export async function unseal(cid, date) {
   const id = `${date}_${uid()}`, b = fb.writeBatch(db), days = { ...S.me.days }; delete days[date];
-  for (const c of sameQuest(cid, date)) { b.delete(ref('crews', c.id, 'done', id)); b.delete(ref('crews', c.id, 'photos', id)); }
+  for (const c of sameQuest(cid, date)) { b.delete(ref('crews', c.id, 'done', id)); b.delete(ref('crews', c.id, 'photos', id)); b.delete(ref('crews', c.id, 'clips', id)); }
   b.set(ref('users', uid()), { days: { [date]: fb.deleteField() } }, { merge: true }); b.update(ref('people', uid()), score(days));
   await b.commit();
 }
-export async function mine(cid, date) { const x = await read('crews', cid, 'photos', `${date}_${uid()}`); return x && { id: `${date}_${uid()}`, uid: uid(), date, cap: String(x.cap), at: x.at.toMillis(), src: link(x.pic) }; }
-export const removePhoto = async (cid, p) => { const b = fb.writeBatch(db); b.delete(ref('crews', cid, 'photos', p.id)); b.delete(ref('crews', cid, 'done', p.id)); await b.commit(); };
+export async function mine(cid, date) { const x = await read('crews', cid, 'photos', `${date}_${uid()}`); return x && { id: `${date}_${uid()}`, cid, uid: uid(), date, vid: x.vid === true, cap: String(x.cap), at: x.at.toMillis(), src: link(x.pic) }; }
+export const removePhoto = async (cid, p) => { const b = fb.writeBatch(db); b.delete(ref('crews', cid, 'photos', p.id)); b.delete(ref('crews', cid, 'done', p.id)); b.delete(ref('crews', cid, 'clips', p.id)); await b.commit(); };
 export const nudge = (cid, to, date) => fb.setDoc(ref('crews', cid, 'nudges', `${date}_${to}_${uid()}`), { from: uid(), to, date });
 export const clearNudge = n => fb.deleteDoc(ref('crews', n.cid, 'nudges', n.id));
 export const vote = (cid, week, wins) => fb.setDoc(ref('crews', cid, 'votes', `${week}_${uid()}`), { uid: uid(), week, wins });
 export const like = (cid, week, photo, on) => { const r = ref('crews', cid, 'likes', `${photo}_${uid()}`); return on ? fb.setDoc(r, { uid: uid(), week, photo }) : fb.deleteDoc(r); };
+
+export const hype = (cid, week, done, on) => { const r = ref('crews', cid, 'hypes', `${done}_${uid()}`); return on ? fb.setDoc(r, { uid: uid(), week, done }) : fb.deleteDoc(r); };
+// Clips are bigger than photos, so one is only fetched when somebody presses play
+const films = new Map();
+export async function clip(p) {
+  const k = `${p.cid}/${p.id}/${p.at}`; if (films.has(k)) return films.get(k);
+  const x = await read('crews', p.cid, 'clips', p.id); if (!x) return null;
+  const url = URL.createObjectURL(new Blob([x.film.toUint8Array()], { type: x.type === 'video/webm' ? 'video/webm' : 'video/mp4' })); films.set(k, url); return url;
+}
 
 // ---- leaving ----
 async function close() { stops.forEach(f => f()); watching.forEach(w => w.stops.forEach(f => f())); await fb.terminate(db); await fb.clearIndexedDbPersistence(db).catch(() => {}); }
@@ -191,9 +205,9 @@ export async function signOut() { await Promise.race([fb.waitForPendingWrites(db
 export async function deleteAccount() {
   if (!practice) await fb.reauthenticateWithPopup(user, new fb.GoogleAuthProvider(), fb.browserPopupRedirectResolver);
   const gone = [], dates = Object.keys(S.me.days), weeks = [...new Set(dates.map(monday))];
-  for (const c of S.crews) for (const [name, field] of [['likes', 'uid'], ['nudges', 'from']]) (await fb.getDocs(fb.query(sub('crews', c.id, name), fb.where(field, '==', uid())))).forEach(d => gone.push(d.ref));
+  for (const c of S.crews) for (const [name, field] of [['likes', 'uid'], ['hypes', 'uid'], ['nudges', 'from']]) (await fb.getDocs(fb.query(sub('crews', c.id, name), fb.where(field, '==', uid())))).forEach(d => gone.push(d.ref));
   // Crews you left still have your photos, and you're allowed to delete those too
-  for (const cid of new Set([...(S.me.was || []), ...S.crews.map(c => c.id)])) for (const [name, ids] of [['photos', dates], ['done', dates], ['votes', weeks]]) for (const d of ids) gone.push(ref('crews', cid, name, `${d}_${uid()}`));
+  for (const cid of new Set([...(S.me.was || []), ...S.crews.map(c => c.id)])) for (const [name, ids] of [['photos', dates], ['clips', dates], ['done', dates], ['votes', weeks]]) for (const d of ids) gone.push(ref('crews', cid, name, `${d}_${uid()}`));
   for (let i = 0; i < gone.length; i += 100) { const b = fb.writeBatch(db); gone.slice(i, i + 100).forEach(r => b.delete(r)); await b.commit(); }
   for (const c of S.crews) await leave(c.id);
   for (const c of S.invites) await decline(c.id);

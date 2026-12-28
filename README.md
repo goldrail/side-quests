@@ -1,21 +1,21 @@
 # Side quests
 
-**One dumb real-life quest a day with your friends. Nobody sees anyone's photo until Sunday at 8.**
+**One dumb real life quest a day with your friends. Nobody sees anyone's photo until Sunday at 8.**
 
 ### [Open Side quests](https://goldrail.github.io/side-quests/)
 
 Nothing to install. It runs in your browser, and you can add it to your phone's home screen like an app.
 
-Your crew gets the same quest every morning, like "hire an animal and give it a job title". You do it, take a photo and seal it. Your friends can see *that* you did it, but not *what* you did. On Sunday night the whole week opens at once, and you find out how everyone else handled it.
+Your crew gets the same quest every morning, like "hire an animal and give it a job title". You do it, take a photo or a short clip and seal it. Your friends can see *that* you did it, but not *what* you did. On Sunday night the whole week opens at once, and you find out how everyone else handled it.
 
 <p>
   <img src="docs/images/quest.png" width="24%" alt="Today's quest, Make your shoe look famous, under a white 3D island">
+  <img src="docs/images/feed.png" width="24%" alt="The feed, with who finished today and photos locked until Sunday">
   <img src="docs/images/open.png" width="24%" alt="Sunday at 8 PM: the island is in full color">
   <img src="docs/images/photos.png" width="24%" alt="Swiping through how each friend did the same quest">
-  <img src="docs/images/vote.png" width="24%" alt="Which went harder? Two photos side by side">
 </p>
 
-*Screenshots use the demo's made-up crew.*
+*Screenshots use the demo's pretend crew.*
 
 ## Why it works
 
@@ -26,7 +26,7 @@ Your crew gets the same quest every morning, like "hire an animal and give it a 
 
 ## How a week goes
 
-1. **Monday to Sunday:** a new quest every day. There are 84 of them, each with a hint. Every day someone finishes adds a landmark to your crew's 3D island, in plain white.
+1. **Monday to Sunday:** a new quest every day. There are 84 of them, and all of them work anywhere. Each has a hint and an easy version you can do from a chair. Every day someone finishes adds a landmark to your crew's 3D island, in plain white.
 2. **Sunday, 8 PM:** the island fills with color. Tap a landmark to swipe through everyone's version of that quest.
 3. **Vote:** which went harder? You get a recap card to share.
 4. **Visit rivals:** crews that add each other can tour each other's islands and see the same quests done by different people.
@@ -34,9 +34,14 @@ Your crew gets the same quest every morning, like "hire an animal and give it a 
 ## What's in it
 
 - **Google login**, with your own username
+- **Hints that fit where you live:** the app asks once if you're in a city, a suburb, a campus, the countryside or mostly at home. Nobody else can see your answer
+- **Clips:** pick the best 6 seconds of any video
+- **Feed:** see who finished what and hype them up. Photos join in once the week opens
+- **Leaderboard** for you and your friends, this week or all time
 - **Friends:** add people by username or link, and accept, decline, remove or block
 - **Crews:** up to 12 people, joined by invite link or from your friends list. You can be in more than one
 - **Streaks:** every 7 days in a row saves you a day off, so one missed day doesn't end it
+- **Rewards:** some days hide a bonus of up to 40 XP, and there are 12 badges to earn
 - **Levels:** 40 XP per quest, or 20 if you do it late. Leveling up lets you pick tomorrow's quest for everyone
 - **Sea colors** to unlock as you finish quests
 - **Nudges** for friends who haven't done today's
@@ -45,7 +50,7 @@ Your crew gets the same quest every morning, like "hire an animal and give it a 
 
 ## Your photos
 
-- The database itself keeps a photo locked until Sunday, so it isn't only hidden on screen.
+- The database itself keeps a photo or clip locked until Sunday, so it isn't only hidden on screen.
 - After that, only your crew and the rival crews you've both added can see it.
 - You can redo or delete a photo. Deleting your account deletes your photos, friends, streak and username.
 
@@ -90,10 +95,10 @@ Plain HTML, CSS and JavaScript, with [three.js](https://threejs.org) for the isl
 | `app.js` | Every screen |
 | `island.js` | The 3D island |
 | `quests.js` | The 84 quests and which day each one lands on |
-| `time.js`, `progress.js` | Weeks and time zones, then XP, levels and streaks |
+| `time.js`, `progress.js` | Weeks and time zones, then XP, bonuses, badges and streaks |
 | `cloud.js` | The real thing: login, friends, crews and photos |
-| `demo.js`, `shots.js` | The made-up crew and their pictures |
-| `photo.js` | Cropping photos and drawing the recap card |
+| `demo.js`, `shots.js` | The pretend crew and their pictures |
+| `photo.js` | Cropping photos, shrinking clips and drawing the recap card |
 | `firebase/firestore.rules` | Who can see and change what |
 | `sw.js` | Opens the app without internet |
 | `lib/` | three.js and Firebase, kept here so nothing loads from elsewhere |
