@@ -2,6 +2,10 @@
 
 **One dumb real-life quest a day with your friends. Nobody sees anyone's photo until Sunday at 8.**
 
+### [Open Side quests](https://goldrail.github.io/side-quests/)
+
+Nothing to install. It runs in your browser, and you can add it to your phone's home screen like an app.
+
 Your crew gets the same quest every morning, like "hire an animal and give it a job title". You do it, take a photo and seal it. Your friends can see *that* you did it, but not *what* you did. On Sunday night the whole week opens at once, and you find out how everyone else handled it.
 
 <p>
@@ -47,7 +51,7 @@ Your crew gets the same quest every morning, like "hire an animal and give it a 
 
 ## Where it stands
 
-The demo works today. Google login, friends and shared photos are built, and tested with practice accounts on a local copy of the database. They switch on once a Firebase project is connected, as below. A phone app with real notifications would come after that.
+Google login, friends, crews and shared photos run on Firebase's free plan. The demo works without an account. A phone app with real notifications would come after this.
 
 ## Run it
 
@@ -59,7 +63,9 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000>.
 
-### Turn on Google login
+### Use your own Firebase project
+
+The site already has one. To run your own copy:
 
 1. Make a project at [console.firebase.google.com](https://console.firebase.google.com).
 2. In **Authentication**, turn on **Google**, and add your site's address under **Settings > Authorized domains**.
