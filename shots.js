@@ -110,8 +110,8 @@ const VARS = [
   ['sunset', 'bolt', 'moon', 'rainbow', 'dogcloud', 'birds'],
   [['podium', '#e6392f'], ['carpet', '#2f77d0'], ['museum', '#f78f35'], ['billboard', '#1c1e24'], ['album', '#2e9e6b'], ['star', '#ffcf1f']]
 ];
-function shot(q, v) {
+export function shot(q, v) {
   const a = VARS[q][v];
   const s = [() => dog(a), () => tower(a), () => faces[a](), () => hat(a), () => food(a), () => skies[a](), () => fame[a[0]](a[1])][q]();
-  return `<svg viewBox="0 0 ${SVGW} ${SVGH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SVGW} ${SVGH}" width="${SVGW}" height="${SVGH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`;
 }

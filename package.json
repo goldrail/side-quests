@@ -1,0 +1,2 @@
+{ "private": true, "type": "module", "scripts": { "start": "python3 -m http.server 8000", "test": "node --test tests/time.test.mjs", "test:rules": "firebase emulators:exec --config firebase/firebase.json --only firestore --project demo-rules \"node --test tests/rules.test.mjs\"", "practice": "firebase emulators:start --config firebase/firebase.json --project demo-sidequests" },
+  "devDependencies": { "@firebase/rules-unit-testing": "^6.0.0", "firebase": "^13.5.1", "firebase-tools": "^14.0.0", "esbuild": "*" } }

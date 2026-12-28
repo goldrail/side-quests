@@ -1,0 +1,133 @@
+rules_version = '2';
+// Who can see and change what. Paste this into Firestore > Rules in the Firebase console whenever it changes.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function me() { return request.auth.uid; }
+    function loggedIn() { return request.auth != null; }
+    function next() { return request.resource.data; }
+    function changed() { return next().diff(resource.data).affectedKeys(); }
+    function crew(cid) { return get(/databases/$(db)/documents/crews/$(cid)).data; }
+    function inCrew(cid) { return loggedIn() && me() in crew(cid).members; }
+    function card(cid) { return get(/databases/$(db)/documents/cards/$(cid)).data; }
+    // Two crews are rivals only once each one has added the other
+    function rival(cid, mine) { return exists(/databases/$(db)/documents/cards/$(mine)) && cid in card(mine).rivals && me() in crew(mine).members; }
+    function inRival(cid) {
+      let r = card(cid).rivals;
+      return (r.size() > 0 && rival(cid, r[0])) || (r.size() > 1 && rival(cid, r[1])) || (r.size() > 2 && rival(cid, r[2]));
+    }
+
+    // Your own progress and settings
+    match /users/{uid} { allow read, write: if loggedIn() && me() == uid; }
+
+    // One person per username
+    match /usernames/{name} {
+      allow get: if loggedIn();
+      allow create: if loggedIn() && next().keys().hasOnly(['uid']) && next().uid == me() && name.matches('^[a-z0-9_]{3,15}$')
+        && getAfter(/databases/$(db)/documents/people/$(me())).data.username == name;
+      allow delete: if loggedIn() && resource.data.uid == me()
+        && (!existsAfter(/databases/$(db)/documents/people/$(me())) || getAfter(/databases/$(db)/documents/people/$(me())).data.username != name);
+    }
+
+    // The bit friends and crews see. You can look someone up, but nobody can list everyone
+    match /people/{uid} {
+      allow get: if loggedIn();
+      allow create, update: if loggedIn() && me() == uid
+        && next().keys().hasAll(['username', 'name', 'color']) && next().keys().hasOnly(['username', 'name', 'color', 'xp', 'streak', 'last'])
+        && next().name is string && next().name.size() > 0 && next().name.size() <= 24
+        && next().color is int && next().color >= 0 && next().color < 8
+        && next().get('xp', 0) is int && next().get('streak', 0) is int && next().get('last', '') is string && next().get('last', '').size() <= 10
+        && getAfter(/databases/$(db)/documents/usernames/$(next().username)).data.uid == me()
+        && (resource == null || resource.data.username == next().username || !existsAfter(/databases/$(db)/documents/usernames/$(resource.data.username)));
+      allow delete: if loggedIn() && me() == uid && !existsAfter(/databases/$(db)/documents/usernames/$(resource.data.username));
+    }
+
+    // One for every two people. status is asked, friends or blocked, and from is who asked or blocked
+    match /links/{id} {
+      allow read: if loggedIn() && me() in resource.data.members;
+      allow create: if loggedIn() && next().keys().hasOnly(['members', 'from', 'status'])
+        && next().members is list && next().members.size() == 2 && me() in next().members && next().members[0] < next().members[1]
+        && id == next().members[0] + '_' + next().members[1] && next().from == me() && next().status == 'asked'
+        && exists(/databases/$(db)/documents/people/$(next().members[0])) && exists(/databases/$(db)/documents/people/$(next().members[1]));
+      allow update: if loggedIn() && me() in resource.data.members && resource.data.status != 'blocked' && changed().hasOnly(['status', 'from'])
+        && ((resource.data.status == 'asked' && resource.data.from != me() && next().status == 'friends' && next().from == resource.data.from)
+          || (next().status == 'blocked' && next().from == me()));
+      allow delete: if loggedIn() && me() in resource.data.members && (resource.data.status != 'blocked' || resource.data.from == me());
+    }
+
+    // What another crew sees before you're rivals: a name
+    match /cards/{cid} {
+      allow get: if loggedIn();
+      allow create, update: if loggedIn() && me() in getAfter(/databases/$(db)/documents/crews/$(cid)).data.members
+        && next().keys().hasOnly(['name', 'tz', 'rivals']) && next().name is string && next().name.size() > 0 && next().name.size() <= 24
+        && next().tz is string && next().tz.size() <= 40 && next().rivals is list && next().rivals.size() <= 3 && !(cid in next().rivals);
+      allow delete: if inCrew(cid);
+    }
+
+    match /crews/{cid} {
+      function okText() { return next().name is string && next().name.size() > 0 && next().name.size() <= 24 && next().key is string && next().key.size() >= 10 && next().key.size() <= 40; }
+      allow get: if loggedIn() && (me() in resource.data.members || me() in resource.data.invited);
+      allow list: if loggedIn() && (me() in resource.data.members || me() in resource.data.invited);
+      allow create: if loggedIn() && next().members == [me()] && next().owner == me() && next().invited == [] && next().out == [] && okText()
+        && next().picks == {} && next().made is string && next().tz is string
+        && next().keys().hasOnly(['name', 'owner', 'members', 'invited', 'out', 'key', 'picks', 'tz', 'made']);
+      allow update: if loggedIn() && (joins() || edits() || leaves() || removes());
+      allow delete: if loggedIn() && resource.data.members == [me()];
+      // With the link's key, or because a member invited you
+      function joins() {
+        return !(me() in resource.data.members) && !(me() in resource.data.out) && next().members == resource.data.members.concat([me()]) && next().members.size() <= 12
+          && changed().hasOnly(['members', 'invited', 'via']) && next().invited == resource.data.invited.removeAll([me()])
+          && (me() in resource.data.invited || next().get('via', '') == resource.data.key);
+      }
+      function edits() {
+        return (me() in resource.data.members && changed().hasOnly(['name', 'key', 'picks', 'invited']) && okText() && next().invited is list && next().invited.size() <= 20 && next().picks is map)
+          || (me() in resource.data.invited && changed().hasOnly(['invited']) && next().invited == resource.data.invited.removeAll([me()]));
+      }
+      function leaves() {
+        return me() in resource.data.members && next().members == resource.data.members.removeAll([me()]) && next().members.size() > 0
+          && changed().hasOnly(['members', 'owner']) && next().owner in next().members && (resource.data.owner == me() || next().owner == resource.data.owner);
+      }
+      function removes() {
+        return me() == resource.data.owner && changed().hasOnly(['members', 'out']) && next().out.size() == resource.data.out.size() + 1 && next().out.hasAll(resource.data.out)
+          && next().members == resource.data.members.removeAll(next().out) && me() in next().members;
+      }
+
+      function mine() { return loggedIn() && resource.data.uid == me(); }
+      function opened() { return resource.data.opens <= request.time; }
+      // Only while the week is still sealed, and for at most one week ahead
+      function sealing(id) {
+        return inCrew(cid) && next().uid == me() && next().date is string && id == next().date + '_' + me()
+          && next().opens is timestamp && next().opens > request.time && next().opens < request.time + duration.value(8, 'd');
+      }
+
+      // Everyone in the crew can see THAT you did it
+      match /done/{id} {
+        allow read: if inCrew(cid);
+        allow create, update: if sealing(id) && next().keys().hasOnly(['uid', 'date', 'opens', 'late', 'at']) && next().late is bool && next().at is timestamp
+          && (resource == null || !opened());
+        allow delete: if loggedIn() && (resource == null || mine());
+      }
+      // but not WHAT you did until it opens
+      match /photos/{id} {
+        allow read: if mine() || (loggedIn() && opened() && (inCrew(cid) || inRival(cid)));
+        allow create, update: if sealing(id) && next().keys().hasOnly(['uid', 'date', 'opens', 'at', 'cap', 'pic'])
+          && next().cap is string && next().cap.size() <= 80 && next().at is timestamp && next().pic is bytes && next().pic.size() <= 600000 && (resource == null || !opened());
+        allow delete: if loggedIn() && (resource == null || mine());
+      }
+      match /votes/{id} {
+        allow read: if inCrew(cid);
+        allow create, update: if inCrew(cid) && next().uid == me() && id == next().week + '_' + me() && next().keys().hasOnly(['uid', 'week', 'wins']) && next().wins is list && next().wins.size() <= 12;
+        allow delete: if loggedIn() && (resource == null || mine());
+      }
+      match /likes/{id} {
+        allow read: if inCrew(cid);
+        allow create: if inCrew(cid) && next().uid == me() && id == next().photo + '_' + me() && next().keys().hasOnly(['uid', 'week', 'photo']);
+        allow delete: if loggedIn() && (resource == null || mine());
+      }
+      match /nudges/{id} {
+        allow read: if loggedIn() && (resource.data.to == me() || resource.data.from == me());
+        allow create, update: if inCrew(cid) && next().from == me() && next().to in crew(cid).members && id == next().date + '_' + next().to + '_' + me() && next().keys().hasOnly(['from', 'to', 'date']);
+        allow delete: if loggedIn() && (resource.data.to == me() || resource.data.from == me());
+      }
+    }
+  }
+}

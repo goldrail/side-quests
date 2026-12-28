@@ -1,139 +1,319 @@
-// Side quests prototype: state, screens and the flow between them.
-{
-  const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const QUESTS = ['Give a dog you meet a job title', 'Stack the tallest tower off one table', 'Find a face in something that isn\u2019t alive', 'Put a hat on something that\u2019s never worn one', 'Eat a meal where nobody eats meals', 'Catch the sky showing off', 'Make your shoe look famous'];
-  const PEOPLE = [['You', '#ff3d2e'], ['Nia', '#1f49c8'], ['Kai', '#0f8a5f'], ['Theo', '#b8327a'], ['Juno', '#c25400']];
-  const CREWS = ['The Basement', 'Dorm 4B', 'Left Shoe Club'];
-  // [person, illustration, caption, time]; people missing from a day skipped it
-  const WEEK = [
-    [[0, 0, 'He approved my budget', '12:40 PM'], [1, 1, 'She has seen things on this shift', '9:12 PM'], [2, 2, 'No pay, great exposure', '4:05 PM'], [4, 3, 'I was not on the list', '6:31 PM']],
-    [[0, 0, 'Load-bearing duck', '1:15 PM'], [1, 1, 'Held for 4 seconds', '8:02 PM'], [2, 2, 'Minimalist', '11:48 PM'], [3, 3, 'My mom needs that cup back', '5:20 PM']],
-    [[1, 0, 'They saw what I did', '10:10 AM'], [2, 1, 'He is so happy to be parked', '3:33 PM'], [3, 2, 'Eating my hoodie', '7:47 PM'], [4, 3, 'This house just heard gossip', '2:26 PM']],
-    [[0, 0, 'This plant ain\u2019t big enough', '5:55 PM'], [2, 1, 'Cold out here', '8:19 AM'], [3, 2, 'Sir Toasts-a-Lot', '9:00 AM'], [4, 3, 'It\u2019s his birthday', '4:44 PM']],
-    [[0, 0, 'Table for one, floor 9', '7:58 PM'], [1, 1, 'Dinner and a spin cycle', '6:15 PM'], [3, 2, 'Soup in the soup', '10:22 PM'], [4, 3, 'Stairito', '1:07 PM']],
-    [[0, 0, 'Straight off my phone, no edit', '4:52 PM'], [1, 1, 'I screamed right after this', '9:41 PM'], [2, 2, 'Looks like a snack', '11:30 PM'], [3, 3, 'Both ends of it', '3:18 PM']],
-    [[1, 1, 'No photos please', '11:02 AM'], [2, 2, 'Oil on canvas on canvas', '1:36 PM'], [4, 3, 'He\u2019s a size 10 and a star', '3:09 PM']]
-  ];
-  const OTHERS = [
-    [['Priya', 4, 'Rent is due'], ['Marco', 5, 'Runs a tight ship']], [['Lena', 4, 'Three potatoes, one dream'], ['Dev', 5, 'Structural cereal']], [['Priya', 4, 'Delivered itself'], ['Sol', 5, 'He knows what he did']],
-    [['Dev', 4, 'Gourd to go'], ['Marco', 5, 'He would not give it back']], [['Lena', 4, 'Six floors, two slices'], ['Sol', 5, 'Missed three buses for this']], [['Dev', 4, 'That\u2019s a dog. Look again'], ['Marco', 5, 'They\u2019re loading']], [['Priya', 4, 'Album of the year'], ['Sol', 5, 'My own star, finally']]
-  ];
-  const NEXT = ['Recreate a painting using only your kitchen', 'Get a photo with something exactly your height', 'Make the worst sandwich that you\u2019d still eat'];
-  const fresh = () => ({ v: 1, mine: null, cap: '', time: '', step: 'quest', next: -1, open: false, seen: {}, nudged: false, pairs: null, turn: 0, champ: null, tab: 'island', island: 0 });
-  const KEY = 'side-quests-demo';
-  let S = fresh(), draft = null, sheetFocus = false, isle = null, view = null, timers = [];
-  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.v === 1) S = { ...S, ...o, tab: 'island', island: 0 }; } catch {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+// Draws every screen and handles every tap. What's true lives in state.js, filled by cloud.js or demo.js.
+import * as cloud from './cloud.js';
+import * as demo from './demo.js';
+import { onChange, changed, at, now } from './state.js';
+import { TZ, dayKey, addDays, weekday, monday, weekNo, opensAt, instant, clock, niceDate, left } from './time.js';
+import { DAYS, quest, questFor, choices } from './quests.js';
+import { XP, LATE_XP, SEAS, level, streak } from './progress.js';
+import { shot } from './shots.js';
+import { createIsland } from './island.js';
+import { load, prepare, recapImage, isPhone } from './photo.js';
 
-  const mineShot = () => S.mine && { who: 0, v: 0, cap: S.cap || 'No caption, just fame', t: S.time, src: S.mine === 'sample' ? null : S.mine };
-  const shots = q => { const l = WEEK[q].map(([who, v, cap, t]) => ({ q, who, v, cap, t })); if (q === 6 && S.mine) l.unshift({ q, ...mineShot() }); return l; };
-  const pic = s => s.src ? `<img src="${esc(s.src)}" alt="Your photo">` : shot(s.q, s.v);
-  const face = (i, x = '') => `<span class="av ${x}" style="background:${PEOPLE[i][1]}">${PEOPLE[i][0][0]}</span>`;
-  const xp = () => 460 + (S.mine ? 40 : 0), level = () => S.mine ? 5 : 4;
-  const ICON = { island: '<path d="M3 17c3-4 6-5 9-5s6 1 9 5M12 12V5m0 0c-2-2-4-2-6 0m6 0c2-2 4-2 6 0M3 21h18"/>', crew: '<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c0-4 3-6 6.5-6s6.500 2 6.500 6M16 5a3.400 3.400 0 0 1 0 6.500M18 14.500c2.400.8 3.500 2.800 3.500 5.500"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', l: '<path d="M15 5l-7 7 7 7"/>', r: '<path d="M9 5l7 7-7 7"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', crown: '<path d="M4 18h16l1.500-10-5 4L12 5 7.500 12l-5-4z" fill="currentColor"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>' };
-  const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
-  const btn = (a, t, c = '', x = '') => `<button type="button" id="b-${a}" data-a="${a}" class="${c}" ${x}>${t}</button>`;
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const COLORS = ['#e02a1b', '#1f49c8', '#0f7d57', '#b8327a', '#b54d00', '#6b43b5', '#17708f', '#4c5560'];
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), SITE = location.origin + location.pathname;
+const keep = { get: k => { try { return localStorage.getItem('sq-' + k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem('sq-' + k) : localStorage.setItem('sq-' + k, v); } catch {} } };
+let api = null, tab = 'island', crewId = keep.get('crew'), place = null, week = null, draft = null, view = null, game = null, isle = null, busy = false, timers = [];
+const S = () => (api || demo).S;
 
-  function sheet() {
-    if (S.open) {
-      if (S.island) return `<h2 tabindex="-1">${CREWS[S.island]}</h2><p>Same seven quests, different people. Tap anything on their island, or pick a day.</p><div class="row">${btn('home', 'Back to our island', 'main')}</div>`;
-      const n = Object.keys(S.seen).length;
-      if (S.champ) return `<h2 tabindex="-1">Week 3 is in the books</h2><p>Your winner is ${PEOPLE[S.champ.who][0]}\u2019s ${DAYS[S.champ.q]} shot. Tomorrow: ${esc(NEXT[Math.max(0, S.next)]).replace(/^./, c => c.toLowerCase())}.</p><div class="row">${btn('recap', 'See the recap', 'main')}${btn('others', 'Other crews', 'soft')}</div>`;
-      return `<h2 tabindex="-1">It\u2019s all open</h2><p>${n ? `You\u2019ve seen ${n} of 7 quests.` : 'Tap anything on the island to see it from everyone\u2019s side.'}</p><div class="row">${btn('tour', n ? 'Keep looking' : 'Start with Monday', 'main')}${btn('vote', 'Go vote', 'soft')}</div>${btn('others', 'Visit other crews\u2019 islands', 'link')}`;
-    }
-    if (S.step === 'photo') return `<h2 tabindex="-1">Looking famous</h2><div class="proof"><div class="print">${pic({ q: 6, v: 0, src: draft === 'sample' ? null : draft })}</div><div><label for="cap">Caption</label><input id="cap" maxlength="60" autocomplete="off" placeholder="Say something about it" value="${esc(S.cap)}"><p class="small">Nobody sees this until 8 PM.</p></div></div><div class="row">${btn('seal', 'Seal it', 'main')}${btn('back', 'Retake', 'soft')}</div>`;
-    if (S.step === 'level') return `<div class="lvl"><span class="big">5</span><div><h2 tabindex="-1">Level 5</h2><p>You get to pick tomorrow\u2019s quest for the crew.</p></div></div><div class="picks">${NEXT.map((t, i) => `<button type="button" id="b-next${i}" data-a="next" data-i="${i}">${t}</button>`).join('')}</div>`;
-    if (S.step === 'wait') return `<h2 tabindex="-1">Sealed. Opens at 8 PM</h2><p>${S.nudged ? 'Theo got the nudge. Everyone else is in.' : 'Four of five are in. Theo\u2019s the only one left.'}</p><div class="row">${btn('skip', 'Skip to 8 PM', 'main')}${S.nudged ? '' : btn('nudge', 'Nudge Theo', 'soft')}</div><p class="small">Skipping is only in this demo.</p>`;
-    return `<p class="small top">Today\u2019s quest, 40 XP</p><h2 tabindex="-1" class="q">${QUESTS[6]}</h2><p>Nia, Kai and Juno already did. You can\u2019t see how until tonight.</p><div class="row"><label class="btn main" for="file">${ic('cam')} Add your photo</label><input id="file" type="file" accept="image/*" class="vh">${btn('sample', 'Use a sample', 'soft')}</div>`;
-  }
+// ---- small pieces ----
+const PATHS = { island: '<path d="M3 18c3-4 6-5 9-5s6 1 9 5M12 13V6m0 0c-2-2-4-2-6 0m6 0c2-2 4-2 6 0"/>', crew: '<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.400 3.400 0 0 1 0 6.500M18 14.500c2.4 .8 3.500 2.800 3.500 5.500"/>', friends: '<path d="M12 20S3.500 15 3.500 9A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8.500 2c0 6-8.500 11-8.500 11z"/>', you: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', l: '<path d="M15 5l-7 7 7 7"/>', r: '<path d="M9 5l7 7-7 7"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', crown: '<path d="M4 18h16l1.500-10-5 4L12 5 7.500 12l-5-4z" fill="currentColor" stroke="none"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>', pic: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 16l5-5 4 4 3-3 4 4"/>', plus: '<path d="M12 5v14M5 12h14"/>', flame: '<path d="M12 21c-4 0-6.500-2.700-6.500-6 0-4 3.500-5.500 4-10 3 1.500 4.500 4 4.500 6.500 1-.5 1.500-1.500 1.500-2.500 2 1.500 3 3.700 3 6 0 3.300-2.500 6-6.500 6z"/>', check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', fire: '<path d="M7 11v9H4v-9zM7 19c3 1.500 6 1.500 9 1 2 0 3-6 3.500-9H14l1-5c0-2-2-2.500-2.500-1L10 10l-3 1.500"/>', down: '<path d="M6 9l6 6 6-6"/>' };
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${PATHS[n]}</svg>`;
+const btn = (a, t, c = '', x = '') => `<button type="button" data-a="${a}" class="${c}" ${x}>${t}</button>`;
+const who = id => S().people[id] || { name: 'Someone', username: '', color: 7, xp: 0, streak: 0, last: '' };
+const called = id => (id === S().me.uid ? 'You' : who(id).name);
+const face = (id, x = '') => { const p = who(id); return `<span class="av ${x}" style="--c:${COLORS[p.color] || COLORS[7]}">${esc([...p.name][0]?.toUpperCase() || '?')}</span>`; };
+const pic = p => (p.src ? `<img src="${esc(p.src)}" alt="">` : p.art ? shot(...p.art) : '');
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const say = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => e.classList.remove('on'), 3200); };
+// Runs something online once at a time, and says so if it fails
+async function run(work, done, oops) { if (busy) return false; busy = true; document.body.classList.add('busy'); try { if (await work() === false) return false; if (done) say(done); return true; } catch (e) { console.error(e); const w = e?.code === 'permission-denied' && oops ? oops : api.whyNot(e); if (w) say(w); return false; } finally { busy = false; document.body.classList.remove('busy'); } }
 
-  function crew() {
-    const sc = PEOPLE.map((p, i) => { const done = WEEK.map((_, q) => shots(q).some(s => s.who === i)); const n = done.filter(Boolean).length, won = S.champ && S.champ.who === i; return { i, done, n, won, pts: n * 40 + (won ? 50 : 0) }; }).sort((a, b) => b.pts - a.pts);
-    return `<h1 tabindex="-1">The Basement</h1><p>Five people, three weeks, one island.</p>
-      <div class="mine"><b>You\u2019re level ${level()}</b><span>${S.mine ? '0 of 600 XP to level 6' : '460 of 500 XP to level 5'}</span><i><em style="width:${S.mine ? 2 : 92}%"></em></i></div>
-      <h2>This week</h2><ol class="board">${sc.map(r => `<li>${face(r.i)}<div><b>${PEOPLE[r.i][0]}${r.won ? ` <span class="cr">${ic('crown')} won the vote</span>` : ''}</b><span class="dots" role="img" aria-label="${r.n} of 7 quests done">${r.done.map(d => `<i class="${d ? 'on' : ''}"></i>`).join('')}</span></div><strong>${r.pts}<small> XP</small></strong></li>`).join('')}</ol>
-      <p class="small">40 XP a quest, plus 50 if your shot wins the Sunday vote.</p>
-      <div class="row">${btn('reset', 'Start the demo over', 'soft')}</div><p class="small">The friends, crews and pictures here are made up.</p>`;
-  }
-
-  function draw(focus) {
-    const el = $('#phone'); el.classList.toggle('night', S.open); el.dataset.tab = S.tab;
-    $('#title').textContent = CREWS[S.island]; $('#sub').textContent = S.open ? 'Week 3, opened tonight' : 'Week 3, opens tonight at 8';
-    $('#lv').innerHTML = `<b>${level()}</b><span>${xp()} XP</span>`;
-    const inToday = i => shots(6).some(s => s.who === i);
-    $('#who').innerHTML = S.island ? '' : PEOPLE.map((p, i) => face(i, inToday(i) ? '' : 'out')).join('') ; $('#who').setAttribute('aria-label', PEOPLE.map((p, i) => `${p[0]} ${inToday(i) ? 'done' : 'not yet'}`).join(', '));
-    $('#prev').hidden = $('#nxt').hidden = !S.open;
-    $('#days').innerHTML = DAYS.map((d, q) => { const has = q < 6 || S.mine; return `<button type="button" id="d${q}" data-a="day" data-i="${q}" class="${S.open ? 'open' : has ? 'sealed' : 'today'} ${S.seen[q] && !S.island ? 'seen' : ''}" aria-label="${d}: ${QUESTS[q]}${S.open ? '' : has ? ', sealed' : ', today'}"><span>${S.open ? shot(q, S.island ? 3 + S.island : q === 6 ? 1 : WEEK[q][0][1]) : has ? ic('lock') : ''}</span>${d}</button>`; }).join('');
-    $('#sheet').innerHTML = sheet(); $('#crew').innerHTML = crew(); $('#crew').hidden = S.tab !== 'crew'; $('#home').inert = S.tab === 'crew';
-    for (const t of ['island', 'crew']) $('#t-' + t).setAttribute('aria-current', S.tab === t ? 'page' : 'false');
-    isle?.set({ island: S.island, done: DAYS.map((_, q) => q < 6 || !!S.mine), night: S.open }); isle?.run(S.tab === 'island' && !view && $('#vote').hidden && $('#recap').hidden);
-    if (focus) (S.tab === 'crew' ? $('#crew h1') : $('#sheet h2'))?.focus({ preventScroll: true });
-    save();
-  }
-  const say = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => e.classList.remove('on'), 2600); };
-
-  function load(file) {
-    if (!file) return; const url = URL.createObjectURL(file), im = new Image();
-    im.onload = () => { const k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); draft = c.toDataURL('image/jpeg', .82); URL.revokeObjectURL(url); S.step = 'photo'; draw(true); };
-    im.onerror = () => { URL.revokeObjectURL(url); say('That file didn\u2019t open as a photo. Try a JPEG or PNG.'); }; im.src = url;
-  }
-  function drop() {
-    timers.forEach(clearTimeout); timers = []; S.open = true; S.island = 0; S.tab = 'island'; draw(); const el = $('#drop'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; el.style.height = `${$('#sheet').offsetHeight + $('nav').offsetHeight + 4}px`; el.hidden = false;
-    for (let q = 0; q < 7; q++) timers.push(setTimeout(() => { isle?.reveal(q); $('#dropq').textContent = `${DAYS[q]}: ${QUESTS[q]}`; }, calm ? 0 : 900 + q * 620));
-    timers.push(setTimeout(() => { el.hidden = true; draw(true); }, calm ? 900 : 5900));
-  }
-
-  // Everyone's perspective on one quest
-  function openView(q, side = S.island ? 'others' : 'crew') { view = { q, side, i: 0 }; S.seen[q] = 1; drawView(); $('#view').hidden = false; $('#view h2').focus({ preventScroll: true }); isle?.run(false); save(); }
-  function drawView() {
-    const { q, side } = view, el = $('#view');
-    const cards = side === 'crew'
-      ? shots(q).map(s => `<figure><div class="print">${pic(s)}</div><figcaption>${face(s.who)}<div><b>${PEOPLE[s.who][0]}</b><span>${esc(s.t)}</span></div><p>${esc(s.cap)}</p></figcaption></figure>`).concat(PEOPLE.map((p, i) => shots(q).some(s => s.who === i) ? '' : `<figure class="miss"><div class="print" style="background:${p[1]}"><b>${p[0]} skipped this one</b></div><figcaption>${face(i)}<div><b>${p[0]}</b><span>0 XP</span></div><p>No excuse given</p></figcaption></figure>`))
-      : OTHERS[q].map(([n, v, cap], i) => `<figure><div class="print">${shot(q, v)}</div><figcaption><span class="av" style="background:${['#d2452f', '#17789c'][i]}">${n[0]}</span><div><b>${n}</b><span>${CREWS[i + 1]}</span></div><p>${esc(cap)}</p></figcaption></figure>`);
-    const n = cards.filter(Boolean).length;
-    el.innerHTML = `<header>${btn('close', ic('x'), 'icon', 'aria-label="Close"')}<div class="seg">${btn('sidecrew', 'Our crew', '', `aria-pressed="${side === 'crew'}"`)}${btn('sideothers', 'Other crews', '', `aria-pressed="${side === 'others'}"`)}</div></header>
-      <h2 tabindex="-1">${QUESTS[q]}</h2><div class="reel" id="reel" tabindex="0" role="group" aria-label="${n} photos, scroll sideways">${cards.join('')}</div>
-      <footer>${btn('left', ic('l'), 'icon', 'aria-label="Previous photo"')}<span id="count">1 of ${n}</span>${btn('right', ic('r'), 'icon', 'aria-label="Next photo"')}${q < 6 ? btn('nextq', `${DAYS[q + 1]}\u2019s quest`, 'main') : btn('vote', 'Go vote', 'main')}</footer>`;
-    const reel = $('#reel'); reel.onscroll = () => { const f = [...reel.children], m = reel.scrollLeft + reel.clientWidth / 2; view.i = f.reduce((b, c, i) => Math.abs(c.offsetLeft + c.offsetWidth / 2 - m) < Math.abs(f[b].offsetLeft + f[b].offsetWidth / 2 - m) ? i : b, 0); $('#count').textContent = `${view.i + 1} of ${n}`; };
-  }
-  const slide = d => { const f = $('#reel').children, i = Math.max(0, Math.min(f.length - 1, view.i + d)); f[i].scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', inline: 'center', block: 'nearest' }); };
-  const closeAll = () => { view = null; $('#view').hidden = $('#vote').hidden = $('#recap').hidden = true; draw(true); };
-
-  // Which went harder: the winner stays on, friends' shots only
-  function startVote() { const pool = WEEK.map((_, q) => { const l = shots(q).filter(s => s.who); return l[Math.random() * l.length | 0]; }); for (let i = pool.length - 1; i; i--) { const j = Math.random() * (i + 1) | 0; [pool[i], pool[j]] = [pool[j], pool[i]]; } S.pairs = pool; S.turn = 1; S.champ = null; view = null; $('#view').hidden = true; $('#recap').hidden = true; vote(pool[0], pool[1]); }
-  let duel = [];
-  function vote(a, b) {
-    duel = [a, b]; const el = $('#vote'); el.hidden = false; isle?.run(false);
-    el.innerHTML = `<header>${btn('close', ic('x'), 'icon', 'aria-label="Close"')}<div class="prog" role="img" aria-label="Round ${S.turn} of 6">${[1, 2, 3, 4, 5, 6].map(i => `<i class="${i <= S.turn ? 'on' : ''}"></i>`).join('')}</div></header><h2 tabindex="-1">Which went harder?</h2>
-      <div class="duel">${duel.map((s, i) => `<button type="button" id="b-pick${i}" data-a="pick" data-i="${i}" aria-label="${PEOPLE[s.who][0]}: ${esc(s.cap)}"><span class="print">${pic(s)}</span><span class="who">${face(s.who)}<b>${PEOPLE[s.who][0]}</b></span><span class="c">${esc(s.cap)}</span></button>`).join('')}</div>${btn('tie', 'Too close, skip', 'link')}`;
-    el.querySelector('h2').focus({ preventScroll: true });
-  }
-  function picked(i) { const win = duel[i]; S.turn++; if (S.turn > 6) { S.champ = win; S.pairs = null; $('#vote').hidden = true; recap(); return; } vote(win, S.pairs[S.turn]); }
-  function recap() {
-    const c = S.champ, all = WEEK.map((_, q) => shots(q)[0]), n = WEEK.reduce((t, _, q) => t + shots(q).length, 0); $('#recap').hidden = false; isle?.run(false);
-    $('#recap').innerHTML = `<div class="card"><h2 tabindex="-1">The Basement, week 3</h2><div class="hero"><div class="print">${pic(c)}</div><div class="tag">${ic('crown')}<span><b>${PEOPLE[c.who][0]}</b> went hardest</span></div></div><p class="cap">${esc(c.cap)}</p><div class="strip">${all.map(s => `<span class="print">${pic(s)}</span>`).join('')}</div><div class="nums"><span><b>${n}</b> of 35 shots</span><span><b>7</b> quests</span><span><b>1</b> island</span></div></div><div class="row">${btn('close', 'Back to the island', 'main')}${btn('revote', 'Vote again', 'soft')}</div>`;
-    save(); $('#recap h2').focus({ preventScroll: true });
-  }
-
-  const go = d => { S.island = (S.island + d + 3) % 3; draw(); };
-  const act = {
-    sample() { draft = 'sample'; S.step = 'photo'; draw(true); }, back() { draft = null; S.step = 'quest'; draw(true); },
-    seal() { S.mine = draft || 'sample'; S.time = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); S.step = 'level'; draw(true); if (S.mine !== 'sample') { try { if (!localStorage.getItem(KEY)?.includes('data:image')) say('Photo kept for this visit only.'); } catch {} } },
-    next(e) { S.next = +e.dataset.i; S.step = 'wait'; draw(true); say('Locked in for tomorrow'); }, nudge() { S.nudged = true; draw(true); say('Nudge sent to Theo'); }, skip: drop,
-    day(e) { tap(+e.dataset.i); }, tour() { const q = DAYS.findIndex((_, i) => !S.seen[i]); openView(q < 0 ? 0 : q); }, vote: startVote, revote: startVote, recap, others() { S.island = 1; draw(true); }, home() { S.island = 0; draw(true); },
-    prev() { go(-1); }, nxt() { go(1); }, close: closeAll, sidecrew() { view.side = 'crew'; drawView(); $('#b-sidecrew').focus(); }, sideothers() { view.side = 'others'; drawView(); $('#b-sideothers').focus(); }, left() { slide(-1); }, right() { slide(1); }, nextq() { openView(view.q + 1, view.side); },
-    pick(e) { picked(+e.dataset.i); }, tie() { picked(Math.random() * 2 | 0); }, tab(e) { S.tab = e.dataset.t; draw(true); },
-    reset() { S = fresh(); draft = null; view = null; isle?.set({ island: 0, open: false }); draw(true); isle?.snap(); }
-  };
-  function tap(q) { if (S.open) return openView(q); if (q === 6 && !S.mine) return $('#sheet h2')?.focus(); say(`${DAYS[q]} is sealed until 8 PM`); }
-
-  $('#phone').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && act[b.dataset.a]) act[b.dataset.a](b); });
-  $('#phone').addEventListener('change', e => { if (e.target.id === 'file') load(e.target.files[0]); });
-  $('#phone').addEventListener('input', e => { if (e.target.id === 'cap') S.cap = e.target.value; });
-  addEventListener('keydown', e => { if (e.target.id === 'cap') { if (e.key === 'Enter') act.seal(); return; } if (e.key === 'Escape' && (view || !$('#vote').hidden || !$('#recap').hidden)) closeAll(); else if (view && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); slide(e.key === 'ArrowLeft' ? -1 : 1); } });
-
-  if (S.step === 'photo') S.step = S.mine ? 'level' : 'quest';
-  isle = createIsland($('#world'), tap); if (!isle) $('#stage').classList.add('flat');
-  draw(); isle?.set({ open: S.open }); isle?.snap();
+// ---- which crew and week we're looking at ----
+const crew = () => S().crews.find(c => c.id === crewId) || S().crews[0] || null;
+const rivals = c => (S().cards[c.id]?.rivals || []).filter(r => S().cards[r]?.rivals.includes(c.id));
+const today = c => dayKey(now(), c.tz);
+const thisWeek = c => monday(today(c));
+// Everything about one crew's week, worked out from the raw lists
+function weekOf(c, mon) {
+  const st = S(), k = at(c.id, mon), no = weekNo(mon), opens = opensAt(mon, c.tz), t = today(c), done = st.done[k] || [];
+  return { mon, k, no, opens, open: now() >= opens, n: no - weekNo(monday(c.made)) + 1, photos: st.photos[k], votes: st.votes[k] || [], likes: st.likes[k] || [],
+    days: DAYS.map((_, i) => { const date = addDays(mon, i), by = done.filter(d => d.date === date); return { i, date, q: questFor(no, i, c.picks?.[date]), by: by.map(d => d.uid), late: by.filter(d => d.late).map(d => d.uid), mine: by.some(d => d.uid === st.me.uid), when: date < t ? 'past' : date === t ? 'today' : 'later' }; }) };
 }
+const shown = () => { const c = crew(); if (!c) return null; const first = monday(c.made); if (!week || week < first || week > thisWeek(c)) week = thisWeek(c); return weekOf(c, week); };
+const lastOpened = c => { const t = thisWeek(c), w = weekOf(c, t); if (w.open) return w; const p = addDays(t, -7); return p >= monday(c.made) ? weekOf(c, p) : null; };
+const picksLeft = () => Math.max(0, lvl().n - 1 - S().me.used);
+const xpNow = () => Object.values(S().me.days).reduce((t, v) => t + (v === 1 ? XP : LATE_XP), 0);
+const lvl = () => level(xpNow());
+function tally(w) { const wins = {}; for (const v of w.votes) for (const id of v.wins) wins[id] = (wins[id] || 0) + 1; for (const l of w.likes) wins[l.photo] = (wins[l.photo] || 0) + .1; return (w.photos || []).filter(p => wins[p.id] >= 1).sort((a, b) => wins[b.id] - wins[a.id]); }
+
+// ---- the panel next to the island ----
+function quests(c, w) {
+  const d = w.days.find(x => x.when === 'today'), miss = w.days.filter(x => x.when === 'past' && !x.mine), st = S();
+  if (draft) return draftPanel(w);
+  const nudged = st.nudges.filter(n => n.cid === c.id && n.date === d?.date && !d.mine), others = d.by.filter(u => u !== st.me.uid);
+const extra = miss.length ? `<div class="line"><span>Missed ${miss.length > 2 ? `${miss.length} days` : miss.map(m => DAYS[m.i]).join(' and ')}? ${LATE_XP} XP if you do it late</span>${btn('late', miss.length > 1 ? `Do ${DAYS[miss[0].i]}` : 'Do it', 'soft sm', `data-i="${miss[0].i}"`)}</div>` : '';
+  if (d.mine) {
+    const waiting = c.members.filter(m => !d.by.includes(m)), can = pickable(c);
+    return `<h2 tabindex="-1">Sealed. Opens ${w.days.indexOf(d) === 6 ? 'at 8 PM' : 'Sunday at 8'}</h2><p>${waiting.length ? `${d.by.length} of ${c.members.length} are in. Waiting on ${esc(waiting.slice(0, 3).map(called).join(', '))}${waiting.length > 3 ? ` and ${waiting.length - 3} more` : ''}.` : c.members.length > 1 ? 'Everyone’s in today.' : 'It’s just you so far. Quests are better with people.'}</p>
+      <div class="row">${st.kind === 'demo' && !w.open ? btn('skip', 'Skip to 8 PM', 'main') : c.members.length < 2 ? btn('invite', 'Invite your friends', 'main') : waiting.length ? btn('nudgeall', waiting.length === 1 ? `Nudge ${esc(called(waiting[0]))}` : 'Nudge them', 'main') : btn('peek', 'Look at mine', 'main')}${c.members.length > 1 && waiting.length || st.kind === 'demo' ? btn('peek', 'Look at mine', 'soft') : ''}</div>
+      ${can ? `<div class="line"><span>You earned a pick. Choose tomorrow’s quest for everyone</span>${btn('picker', 'Pick', 'soft sm')}</div>` : ''}${extra}${st.kind === 'demo' ? '<p class="small">Skipping ahead only works in the demo.</p>' : ''}`;
+  }
+  const end = Math.min(w.opens, instant(addDays(d.date, 1), 0, c.tz));
+  return `${nudged.length ? `<p class="nudge">${esc([...new Set(nudged.map(n => called(n.from)))].join(' and '))} nudged you</p>` : ''}<p class="small top"><span>${niceDate(d.date, { weekday: 'long' })}, ${XP} XP</span><span>${left(end - now())} left</span></p><h2 tabindex="-1" class="q">${esc(d.q.text)}</h2><p>${esc(d.q.tip)}</p>
+    ${adders(d.i)}<p class="small">${others.length ? `${esc(others.slice(0, 3).map(called).join(', '))}${others.length > 3 ? ` and ${others.length - 3} more` : ''} already did it. You’ll see how on Sunday.` : 'Nobody’s done it yet. Go first.'}</p>${extra}`;
+}
+const adders = i => `<div class="row">${isPhone ? `<label class="btn main">${ic('cam')}Take photo<input type="file" accept="image/*" capture="environment" data-file="${i}" class="vh"></label><label class="btn soft">${ic('pic')}Choose<input type="file" accept="image/*" data-file="${i}" class="vh"></label>` : `<label class="btn main">${ic('cam')}Add your photo<input type="file" accept="image/*" data-file="${i}" class="vh"></label>`}${S().kind === 'demo' && i === 6 ? btn('sample', isPhone ? 'Sample' : 'Use a sample', 'soft') : ''}</div>`;
+function draftPanel(w) {
+  const d = w.days[draft.i], tall = draft.img && draft.img.width / draft.img.height < .8;
+  return `<p class="small top"><span>${DAYS[d.i]}${d.when === 'past' ? `, late, ${LATE_XP} XP` : ''}</span></p><h2 tabindex="-1">${esc(d.q.text)}</h2>${draft.url || draft.art ? `<div class="proof"><div class="print">${pic({ src: draft.url, art: draft.art })}</div><div><label for="cap">Caption</label><input id="cap" maxlength="80" autocomplete="off" placeholder="Say something about it" value="${esc(draft.cap)}">
+      ${draft.img ? `<div class="fit" role="group" aria-label="Crop">${[['0', tall ? 'Top' : 'Left'], ['.5', 'Middle'], ['1', tall ? 'Bottom' : 'Right'], ['whole', 'All of it']].map(([v, t]) => btn('crop', t, '', `data-v="${v}" aria-pressed="${draft.crop === v}"`)).join('')}</div>` : ''}</div></div>
+    <p class="small">Sealed until Sunday at 8. You can redo it any time before then.</p><div class="row">${btn('seal', 'Seal it', 'main')}${btn('cancel', 'Start over', 'soft')}</div>` : `<p>${esc(d.q.tip)}</p>${adders(d.i)}${btn('cancel', d.when === 'past' ? 'Back to today' : 'Never mind', 'link')}`}`;
+}
+function opened(c, w) {
+  if (place) { const r = S().cards[place], n = (S().photos[at(place, rivalWeek(place))] || []).length; return `<h2 tabindex="-1">${esc(r.name)}</h2><p>${n ? `Same quests, different people. They got ${plural(n, 'photo')} in this week.` : 'Nothing from them this week.'}</p><div class="row">${btn('home', 'Back to our island', 'main')}</div>`; }
+  const ph = w.photos, top = tally(w)[0], voted = w.votes.some(v => v.uid === S().me.uid), others = (ph || []).filter(p => p.uid !== S().me.uid).length, cur = w.mon === thisWeek(c);
+  const nextUp = cur ? `Monday’s quest: ${questFor(w.no + 1, 0, c.picks?.[addDays(w.mon, 7)]).text}.` : '';
+  if (!ph) return `<h2 tabindex="-1">Week ${w.n}</h2><p>Getting everyone’s photos…</p>`;
+  if (!ph.length) return `<h2 tabindex="-1">Week ${w.n} was quiet</h2><p>Nobody did a quest that week. ${esc(nextUp)}</p>${cur ? '' : `<div class="row">${btn('now', 'Go to this week', 'main')}</div>`}`;
+  return `<h2 tabindex="-1">${voted && top ? `${esc(called(top.uid))} went hardest` : `Week ${w.n} is open`}</h2><p>${voted ? `${plural(w.votes.length, 'person')}`.replace('persons', 'people') + ` voted so far. ${esc(nextUp)}` : `${plural(ph.length, 'photo')} from ${plural(new Set(ph.map(p => p.uid)).size, 'person').replace('persons', 'people')}. Tap anything on the island to see it from everyone’s side.`}</p>
+    <div class="row">${voted ? btn('recap', 'See the recap', 'main') + btn('tour', 'Look again', 'soft') : btn('tour', 'See everyone’s', 'main') + (others > 1 ? btn('vote', 'Go vote', 'soft') : '')}</div>${rivals(c).length ? btn('nxt', 'Visit rival islands', 'link') : cur ? '' : btn('now', 'Go to this week', 'link')}`;
+}
+const pickable = c => { const t = addDays(today(c), 1); return picksLeft() > 0 && !c.picks?.[t]; };
+const rivalWeek = () => week;
+
+// ---- the other pages ----
+function crewPage(c, w) {
+  if (!c) return `<h1 tabindex="-1">No crew yet</h1><p>Start one, then send your friends the link.</p><div class="row">${btn('newcrew', 'Start a crew', 'main')}${btn('joinask', 'I have a link', 'soft')}</div>`;
+  const st = S(), won = tally(w)[0]?.uid, voted = w.votes.length > 0;
+  const rows = c.members.map(id => { const days = w.days.map(d => (d.by.includes(id) ? (d.late.includes(id) ? 'half' : 'on') : '')); return { id, days, xp: days.reduce((t, x) => t + (x === 'on' ? XP : x ? LATE_XP : 0), 0) }; }).sort((a, b) => b.xp - a.xp || a.id.localeCompare(b.id));
+  const first = monday(c.made), past = []; for (let m = addDays(thisWeek(c), -7); m >= first && past.length < 30; m = addDays(m, -7)) past.push(m);
+  const mine = c.owner === st.me.uid, rv = S().cards[c.id]?.rivals || [];
+  return `<h1 tabindex="-1">${esc(c.name)}</h1><p>${plural(c.members.length, 'person').replace('persons', 'people')}, week ${w.n}${st.crews.length > 1 ? `, one of your ${st.crews.length} crews` : ''}</p>
+    <div class="row">${btn('invite', 'Invite people', 'main')}${btn('crews', 'Switch crew', 'soft')}</div>
+    <h2>${w.mon === thisWeek(c) ? 'This week' : `Week ${w.n}`}</h2><ul class="list board">${rows.map(r => `<li>${face(r.id)}<div><b>${esc(called(r.id))}${voted && won === r.id ? ` <span class="cr">${ic('crown')}went hardest</span>` : ''}</b><span class="dots" role="img" aria-label="${r.days.filter(Boolean).length} of 7 quests">${r.days.map(x => `<i class="${x}"></i>`).join('')}</span></div><strong>${r.xp}<small> XP</small></strong>${mine && r.id !== st.me.uid ? btn('kickask', ic('x'), 'icon', `data-id="${esc(r.id)}" aria-label="Remove ${esc(called(r.id))}"`) : ''}</li>`).join('')}</ul>
+    ${past.length ? `<h2>Past islands</h2><div class="chips">${past.map(m => btn('go', `Week ${weekNo(m) - weekNo(first) + 1}<small>${niceDate(m)}</small>`, '', `data-week="${m}"`)).join('')}</div>` : ''}
+    <h2>Rival crews</h2><p>After Sunday you can visit each other’s islands. Both crews have to add each other.</p>${rv.length ? `<ul class="list">${rv.map(r => { const k = st.cards[r], ok = k?.rivals.includes(c.id); return `<li><div><b>${esc(k?.name || 'A crew')}</b><small>${ok ? 'You can see each other’s islands' : 'Waiting for them to add you back'}</small></div>${btn('unrival', ic('x'), 'icon', `data-id="${esc(r)}" aria-label="Remove ${esc(k?.name || 'crew')}"`)}</li>`; }).join('')}</ul>` : ''}<div class="row">${btn('rivallink', 'Copy our rival link', 'soft')}${rv.length < 3 ? btn('rivalask', 'Add a rival', 'soft') : ''}</div>
+    <h2>Crew settings</h2><div class="row wrap">${btn('renameask', 'Rename', 'soft')}${btn('newkey', 'Reset invite link', 'soft')}${btn('leaveask', 'Leave crew', 'soft')}</div>`;
+}
+function friendsPage() {
+  const st = S(), l = st.links, pal = l.filter(x => x.status === 'friends'), asks = l.filter(x => x.status === 'asked' && !x.mine), sent = l.filter(x => x.status === 'asked' && x.mine), c = crew();
+  const row = (x, more, sub) => `<li>${face(x.uid)}<div><b>${esc(who(x.uid).name)}</b><small>${sub || '@' + esc(who(x.uid).username)}</small></div>${more}</li>`;
+  const run2 = id => { const p = who(id), ok = p.last >= addDays(dayKey(now(), TZ), -3); return `Level ${level(p.xp).n}${ok && p.streak ? `, ${plural(p.streak, 'day')} in a row` : ''}`; };
+  return `<h1 tabindex="-1">Friends</h1><form id="add" class="add"><label for="find">Add by username</label><div><i>@</i><input id="find" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${st.kind === 'demo' ? 'try sol or lena' : 'theirname'}"><button class="main">Add</button></div></form><div class="row">${btn('friendlink', 'Send your friend link', 'soft')}</div>
+    ${asks.length ? `<h2>Wants to be friends</h2><ul class="list">${asks.map(x => row(x, btn('accept', 'Accept', 'main sm', `data-id="${esc(x.uid)}"`) + btn('drop', ic('x'), 'icon', `data-id="${esc(x.uid)}" aria-label="No thanks"`))).join('')}</ul>` : ''}
+    <h2>Your friends</h2>${pal.length ? `<ul class="list">${pal.sort((a, b) => who(b.uid).xp - who(a.uid).xp).map(x => row(x, btn('friend', ic('r'), 'icon', `data-id="${esc(x.uid)}" aria-label="More about ${esc(who(x.uid).name)}"`) , `@${esc(who(x.uid).username)}, ${run2(x.uid)}${c?.members.includes(x.uid) ? ', in your crew' : ''}`)).join('')}</ul>` : '<p>Nobody yet. Add someone by username, or send them your link.</p>'}
+    ${sent.length ? `<h2>Waiting for them</h2><ul class="list">${sent.map(x => row(x, btn('drop', 'Cancel', 'soft sm', `data-id="${esc(x.uid)}"`))).join('')}</ul>` : ''}
+    ${l.some(x => x.status === 'blocked' && x.mine) ? `<h2>Blocked</h2><ul class="list">${l.filter(x => x.status === 'blocked' && x.mine).map(x => row(x, btn('drop', 'Unblock', 'soft sm', `data-id="${esc(x.uid)}"`))).join('')}</ul>` : ''}`;
+}
+function youPage() {
+  const st = S(), v = lvl(), s = streak(st.me.days, dayKey(now(), TZ)), look = keep.get('look') || 'auto';
+  return `<div class="me">${face(st.me.uid, 'xl')}<div><h1 tabindex="-1">${esc(st.me.name)}</h1><p>@${esc(st.me.username)}</p></div>${btn('editme', 'Edit', 'soft sm')}</div>
+    <div class="mine"><b>Level ${v.n}</b><span>${v.need - v.into} XP to level ${v.n + 1}, which earns you a quest pick</span><i><em style="width:${Math.max(3, v.into / v.need * 100)}%"></em></i></div>
+    <div class="nums3"><div>${ic('flame')}<b>${s.count}</b><span>in a row</span></div><div>${ic('check')}<b>${s.total}</b><span>quests done</span></div><div>${ic('lock')}<b>${s.off}</b><span>${s.off === 1 ? 'day off' : 'days off'} saved</span></div></div><p class="small">Every 7 days in a row saves you a day off. Miss a day and it gets used, so your streak survives.</p>
+    <h2>Sea colors</h2><div class="seas">${SEAS.map(([n, k, name]) => `<button type="button" data-a="sea" data-k="${k}" ${s.total < n ? 'disabled' : ''} aria-pressed="${st.me.sea === k}"><i data-sea="${k}">${s.total < n ? ic('lock') : st.me.sea === k ? ic('check') : ''}</i>${name}<small>${s.total < n ? `${n} quests` : ''}</small></button>`).join('')}</div>
+    <h2>Look</h2><div class="seg" role="group" aria-label="Light or dark">${[['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([k, t]) => btn('look', t, '', `data-k="${k}" aria-pressed="${look === k}"`)).join('')}</div>
+    <h2>Don’t forget</h2><div class="row wrap">${btn('remind', 'Add a daily reminder', 'soft')}${btn('install', 'Put it on your home screen', 'soft')}</div>
+    <h2>${st.kind === 'demo' ? 'Demo' : 'Account'}</h2>${st.kind === 'demo' ? `<p>The friends, crews and pictures here are made up, and nothing leaves this device.</p><div class="row wrap">${btn('reset', 'Start the demo over', 'soft')}${btn('exit', 'Log in for real', 'soft')}</div>` : `<div class="row wrap">${btn('out', 'Log out', 'soft')}${btn('deleteask', 'Delete my account', 'soft')}</div><p class="small">Only your crew sees your photos, plus rival crews after a week opens. Whoever runs the app can see what’s saved.</p>`}`;
+}
+const GOOGLE = '<svg viewBox="0 0 48 48" aria-hidden="true" width="20" height="20"><path fill="#EA4335" d="M24 9.5c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.150-3.090-.380-4.550H24v9.020h12.940c-.580 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.480-1.450-.760-2.990-.760-4.590s.270-3.140.760-4.590l-7.980-6.190C.920 16.460 0 20.120 0 24c0 3.880.920 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
+const pending = () => { const m = /^#(add|join|rival)\/([\w-]+)(?:\/([\w-]+))?$/.exec(location.hash) || JSON.parse(sessionStorage.getItem('sq-link') || 'null'); return m; };
+function welcome() {
+  const st = S(), link = pending();
+  if (st.stage === 'name') return `<h1 tabindex="-1">Who are you?</h1><p>Your username is how friends find you.</p>${profileForm()}`;
+  if (st.stage === 'broken') return `<h1 tabindex="-1">${st.why === 'rules' ? 'Almost switched on' : 'Can’t connect'}</h1><p>${st.why === 'rules' ? 'Login works, but the database rules still need to go into Firebase.' : 'Check your internet and try again.'}</p><div class="row">${btn('retry', 'Try again', 'main')}${btn('out', 'Log out', 'soft')}</div>`;
+  return `<h1 tabindex="-1">Side quests</h1><p>${link ? { add: `@${esc(link[2])} wants you on Side quests.`, join: 'You’re invited to a crew.', rival: 'Another crew wants to be rivals.' }[link[1]] + ' Log in to say yes.' : 'One dumb real-life quest a day with your friends. Prove it with a photo. Nobody sees anyone’s until Sunday at 8.'}</p><div class="stack"><button type="button" data-a="google" class="google">${GOOGLE}Continue with Google</button>${btn('demo', 'Try the demo', 'main')}</div><p class="small">The demo is made up and stays on this device.</p>`;
+}
+const newColor = Math.random() * COLORS.length | 0;
+const profileForm = () => { const m = S().me, mine = m.username ? m.color : newColor; return `<form id="profile"><label for="p-name">Name</label><input id="p-name" maxlength="24" autocomplete="given-name" required value="${esc(m.name === 'You' ? '' : m.name)}"><label for="p-user">Username</label><input id="p-user" maxlength="15" autocomplete="off" autocapitalize="none" spellcheck="false" required value="${esc(m.username)}" placeholder="3 to 15 letters, numbers or _"><p id="p-no" class="small" role="status"></p><fieldset><legend>Color</legend>${COLORS.map((c, i) => `<label class="dot" style="--c:${c}"><input type="radio" name="color" value="${i}" ${i === mine ? 'checked' : ''} class="vh"><span></span><b class="vh">Color ${i + 1}</b></label>`).join('')}</fieldset><button class="main">Save</button></form>`; };
+const hello = () => `<h2 tabindex="-1">Start your crew</h2><p>A crew is your friend group. Everyone gets the same quest every day, and you build one island together.</p><div class="row">${btn('newcrew', 'Start a crew', 'main')}${btn('joinask', 'I have a link', 'soft')}</div>`;
+
+// ---- drawing ----
+const typing = el => el && el.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'file';
+const put = (el, html) => { if (put.last.get(el) !== html) { const f = el.contains(document.activeElement) && document.activeElement.dataset, y = el.scrollTop; el.innerHTML = html; put.last.set(el, html); if (f?.a) el.querySelector(`[data-a="${f.a}"]${f.id ? `[data-id="${CSS.escape(f.id)}"]` : ''}${f.k ? `[data-k="${f.k}"]` : ''}`)?.focus({ preventScroll: true }); el.scrollTop = y; } };
+put.last = new WeakMap();
+const show = (el, html) => { if (!typing(el)) put(el, html); };
+function draw(focus) {
+  const st = S(), app = $('#phone'), inside = api && st.stage === 'ready', c = inside ? crew() : null;
+  app.dataset.sea = st.me.sea || 'sun'; app.classList.toggle('out', !inside);
+  $('#door').hidden = inside || (api && st.stage === 'loading'); $('#load').hidden = !(api && st.stage === 'loading'); $('#home').hidden = $('nav').hidden = !inside;
+  if (!inside) { if (!$('#door').hidden) show($('#door'), welcome()); app.classList.remove('night'); $('#page').hidden = true; isle?.set({ id: 'door', sizes: [1, 1, 1, 1, 1, 1, 1], color: true }); isle?.run(true); if (focus) $('#door h1')?.focus({ preventScroll: true }); hookProfile(); return; }
+  if (c) { crewId = c.id; for (const m of [thisWeek(c), addDays(thisWeek(c), -7), week]) if (m && m >= monday(c.made)) api.watch(c.id, m); }
+  const w = c && shown(), rs = c ? rivals(c) : []; if (place && !(w?.open && rs.includes(place))) place = null;
+  if (w?.open) rs.forEach(r => api.watch(r, w.mon));
+  const spot = place ? at(place, w.mon) : w?.k, photos = place ? st.photos[spot] || [] : w?.photos || [];
+  const night = !!w?.open; app.classList.toggle('night', night && tab === 'island');
+  const cur = c && w.mon === thisWeek(c), prev = c && !w.open && lastOpened(c);
+  put($('#title'), c ? `${esc(place ? st.cards[place].name : c.name)}${place ? '' : ic('down')}` : 'Side quests');
+  $('#sub').textContent = !c ? `Hey ${st.me.name}` : place ? 'Rival crew' : w.open ? `Week ${w.n}, open` : `Week ${w.n}, opens in ${left(w.opens - now())}`;
+  const v = lvl(), s = streak(st.me.days, dayKey(now(), TZ)); put($('#lv'), `<b>${v.n}</b><span>${s.count ? `${ic('flame')}${s.count}` : `${xpNow()} XP`}</span>`); $('#lv').setAttribute('aria-label', `Level ${v.n}, ${plural(s.count, 'day')} in a row`);
+  const t = c && !w.open && w.days.find(d => d.when === 'today');
+  put($('#who'), t ? c.members.slice(0, 8).map(m => face(m, t.by.includes(m) ? '' : 'wait')).join('') + (c.members.length > 8 ? `<b>+${c.members.length - 8}</b>` : '') + btn('invite', ic('plus'), 'plus', 'aria-label="Invite people"') : '');
+  $('#prev').hidden = $('#nxt').hidden = !night || !rs.length;
+  $('#days').hidden = !c;
+  if (c) put($('#days'), w.days.map(d => { const ps = photos.filter(p => p.date === d.date), state = w.open ? (ps.length ? 'open' : 'none') : d.mine ? 'sealed' : d.when === 'today' ? 'today' : d.when === 'past' ? 'missed' : 'later';
+    return `<button type="button" data-a="day" data-id="${d.i}" class="${state} ${w.open && keep.get(`seen-${spot}-${d.i}`) ? 'seen' : ''}" ${state === 'later' || state === 'none' ? 'disabled' : ''} aria-label="${DAYS[d.i]}, ${{ open: d.q.text, none: 'nobody did it', sealed: 'sealed', today: 'today', missed: 'missed, add it late', later: 'not yet' }[state].replace(/"/g, '')}"><span>${ps.length ? pic(ps[0]) : state === 'sealed' ? ic('lock') : state === 'missed' ? ic('plus') : state === 'today' ? ic('cam') : ''}</span>${DAYS[d.i]}</button>`; }).join(''));
+  const banner = prev && prev.photos?.length && !keep.get(`drop-${prev.k}`) ? `<button type="button" class="ban" data-a="go" data-week="${prev.mon}"><b>Week ${prev.n} is open</b><span>See what everyone did</span>${ic('r')}</button>` : '';
+  const inv = st.invites.map(i => `<div class="ban"><b>${esc(i.name)}</b><span>${esc(called(i.members[0]))} invited you</span>${btn('joincrew', 'Join', 'main sm', `data-id="${esc(i.id)}"`)}${btn('decline', ic('x'), 'icon', `data-id="${esc(i.id)}" aria-label="No thanks"`)}</div>`).join('');
+  show($('#sheet'), inv + banner + (!c ? hello() : w.open ? opened(c, w) : quests(c, w)));
+  $('#page').hidden = tab === 'island'; if (tab !== 'island') show($('#page'), { crew: () => crewPage(c, w), friends: friendsPage, you: youPage }[tab]());
+  for (const k of ['island', 'crew', 'friends', 'you']) $(`#t-${k}`).setAttribute('aria-current', tab === k ? 'page' : 'false');
+  const asks = st.links.filter(l => l.status === 'asked' && !l.mine).length; put($('#n-friends'), asks ? `<em>${asks}</em>` : '');
+  const seed = c ? [...(place || c.id)].reduce((a, x) => a + x.charCodeAt(0), 0) : 0, revealed = w?.open && (place || keep.get(`drop-${w.k}`));
+  isle?.set({ id: spot || 'none', seed: place ? seed : c ? w.n - 1 : 0, land: place ? seed % 4 + 1 : c ? w.n - 1 : 0, today: t ? t.i : -1, color: !!revealed || (w?.open && dropping), sizes: DAYS.map((_, i) => { if (!c) return 0; const n = w.open || place ? photos.filter(p => p.date === w.days[i].date).length : w.days[i].by.length; return n ? .62 + .38 * Math.min(1, n / (place ? 1 : c.members.length)) : 0; }) });
+  isle?.run(tab === 'island' || innerWidth >= 900);
+  if (w?.open && !place && w.photos && !keep.get(`drop-${w.k}`) && !dropping && tab === 'island') { if (w.photos.length) drop(w); else keep.set(`drop-${w.k}`, 1); }
+  if (focus) (tab === 'island' ? $('#sheet h2') : $('#page h1'))?.focus({ preventScroll: true });
+}
+let dropping = false;
+function drop(w) {
+  dropping = true; isle?.white(); const el = $('#drop'); el.hidden = false; $('#droph').textContent = w.mon === thisWeek(crew()) ? 'It’s 8 PM' : `Week ${w.n}`; $('#dropq').textContent = 'Everything’s opening';
+  const step = calm.matches ? 0 : 620; w.days.forEach((d, i) => { isle?.paint(i, 0); timers.push(setTimeout(() => { isle?.paint(i, 1); $('#dropq').textContent = `${DAYS[i]}: ${d.q.text}`; }, step ? 900 + i * step : 0)); });
+  timers.push(setTimeout(() => endDrop(w), step ? 5800 : 1200)); el.onclick = () => endDrop(w);
+}
+function endDrop(w) { timers.forEach(clearTimeout); timers = []; if (!dropping) return; keep.set(`drop-${w.k}`, 1); $('#drop').hidden = true; dropping = false; draw(true); }
+
+// ---- everyone's photos of one quest ----
+const layer = (id, html) => { const d = $('#over'); d.dataset.kind = id; d.innerHTML = html; if (!d.open) d.showModal(); d.querySelector('h2')?.focus({ preventScroll: true }); };
+function openView(i, side) { const c = crew(), w = shown(), spot = place ? at(place, w.mon) : w.k; keep.set(`seen-${spot}-${i}`, 1); view = { i, side: side || (place ? 'rivals' : 'crew'), n: 0 }; drawView(); draw(); }
+function drawView() {
+  const c = crew(), w = shown(), st = S(), d = w.days[view.i], rs = rivals(c), ours = view.side === 'crew';
+  const list = ours ? (w.photos || []).filter(p => p.date === d.date) : rs.flatMap(r => (st.photos[at(r, w.mon)] || []).filter(p => p.date === d.date)), miss = ours ? c.members.filter(m => !list.some(p => p.uid === m)) : [];
+  const cards = list.map(p => { const fans = w.likes.filter(l => l.photo === p.id), on = fans.some(l => l.uid === st.me.uid); return `<figure><div class="print">${pic(p)}</div><figcaption>${face(p.uid)}<div><b>${esc(called(p.uid))}</b><span>${ours ? clock(p.at) : esc(st.cards[p.cid]?.name)}</span></div>${ours ? btn('like', `${ic('fire')}<span>${fans.length || ''}</span>`, `like ${on ? 'on' : ''}`, `data-id="${esc(p.id)}" aria-pressed="${on}" aria-label="Goes hard, ${fans.length}"`) : ''}<p>${esc(p.cap) || '&nbsp;'}</p></figcaption></figure>`; })
+    .concat(miss.map(m => `<figure class="miss"><div class="print" style="--c:${COLORS[who(m).color]}"><b>${esc(called(m))} skipped this one</b></div><figcaption>${face(m)}<div><b>${esc(called(m))}</b><span>0 XP</span></div><p>No excuse given</p></figcaption></figure>`));
+  const nextDay = w.days.slice(view.i + 1).find(x => (ours ? w.photos : rs.flatMap(r => st.photos[at(r, w.mon)] || [])).some(p => p.date === x.date)), can = !w.votes.some(v => v.uid === st.me.uid) && pool(w).length > 1;
+  layer('view', `<header>${btn('close', ic('x'), 'icon', 'aria-label="Close"')}${rs.length ? `<div class="seg">${btn('side', 'Our crew', '', `data-k="crew" aria-pressed="${ours}"`)}${btn('side', 'Rivals', '', `data-k="rivals" aria-pressed="${!ours}"`)}</div>` : `<b>${niceDate(d.date, { weekday: 'long' })}</b>`}</header><h2 tabindex="-1">${esc(d.q.text)}</h2>${cards.length ? `<div class="reel" id="reel" tabindex="0" role="group" aria-label="${plural(cards.length, 'photo')}, scroll sideways">${cards.join('')}</div>` : '<div class="reel"><p>Nobody did this one.</p></div>'}
+    <footer>${btn('slide', ic('l'), 'icon', 'data-k="-1" aria-label="Previous photo"')}<span id="count">1 of ${cards.length}</span>${btn('slide', ic('r'), 'icon', 'data-k="1" aria-label="Next photo"')}${nextDay ? btn('viewday', `${DAYS[nextDay.i]}’s quest`, 'main', `data-id="${nextDay.i}"`) : can ? btn('vote', 'Go vote', 'main') : btn('close', 'Done', 'main')}</footer>`);
+  const reel = $('#reel'); if (!reel) return; const mid = f => f.offsetLeft + f.offsetWidth / 2;
+  reel.onscroll = () => { const m = reel.scrollLeft + reel.offsetLeft + reel.clientWidth / 2, f = [...reel.children]; view.n = f.reduce((b, x, i) => (Math.abs(mid(x) - m) < Math.abs(mid(f[b]) - m) ? i : b), 0); $('#count').textContent = `${view.n + 1} of ${f.length}`; };
+  if (view.n) { const f = reel.children[view.n]; if (f) reel.scrollLeft = mid(f) - reel.offsetLeft - reel.clientWidth / 2; }
+}
+const slide = k => { const f = $('#reel')?.children; f?.[Math.max(0, Math.min(f.length - 1, view.n + k))]?.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', inline: 'center', block: 'nearest' }); };
+
+// ---- which went harder? The winner stays on. You never see your own ----
+const mix = l => { for (let i = l.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } return l; };
+const pool = w => (w.photos || []).filter(p => p.uid !== S().me.uid);
+function startVote() { const w = shown(), days = {}; for (const p of mix(pool(w))) (days[p.date] ??= []).push(p); let l = mix(Object.values(days).map(x => x.pop())); for (const x of mix(Object.values(days).flat())) if (l.length < Math.min(7, 7)) l.push(x); if (l.length < 2) return say('There need to be two photos from friends to vote'); game = { w, l, turn: 1, champ: l[0], wins: [] }; drawVote(); }
+function drawVote() {
+  const { l, turn, champ } = game, two = [champ, l[turn]], n = l.length - 1; view = null;
+  layer('vote', `<header>${btn('close', ic('x'), 'icon', 'aria-label="Close"')}<div class="prog" role="img" aria-label="Round ${turn} of ${n}">${l.slice(1).map((_, i) => `<i class="${i < turn ? 'on' : ''}"></i>`).join('')}</div></header><h2 tabindex="-1">Which went harder?</h2><div class="duel">${two.map((p, i) => `<button type="button" data-a="pickone" data-k="${i}" aria-label="${esc(called(p.uid))}: ${esc(p.cap)}"><span class="print">${pic(p)}</span><span class="by">${face(p.uid)}<b>${esc(called(p.uid))}</b></span><span class="c">${esc(p.cap)}</span></button>`).join('')}</div>${btn('tie', 'Too close, skip', 'link')}`);
+}
+async function choose(i, counts = true) { const g = game; if (!g || busy) return;
+  if (g.turn < g.l.length) { const win = [g.champ, g.l[g.turn]][i]; if (counts) g.wins.push(win.id); g.champ = win; if (++g.turn < g.l.length) return drawVote(); if (!g.wins.length) g.wins.push(win.id); } // a tap after the last pair tries the save again
+  if (await run(() => api.vote(crew().id, g.w.mon, g.wins))) { game = null; recap(); } }
+const artUrl = p => p.src || URL.createObjectURL(new Blob([shot(...p.art)], { type: 'image/svg+xml' }));
+const recapBits = () => { const c = crew(), w = shown(), top = tally(w)[0] || pool(w)[0] || w.photos[0], strip = w.days.map(d => { const l = w.photos.filter(p => p.date === d.date); return l.find(p => p.uid === S().me.uid) || l[0]; }).filter(Boolean); return { c, w, top, strip, foot: `${plural(w.photos.length, 'photo')}, ${plural(c.members.length, 'person').replace('persons', 'people')}, one island` }; };
+function recap() { const { c, w, top, strip, foot } = recapBits(); layer('recap', `<div class="card"><h2 tabindex="-1">${esc(c.name)}, week ${w.n}</h2><div class="hero"><div class="print">${pic(top)}</div><div class="tag">${ic('crown')}<span><b>${esc(called(top.uid))}</b> went hardest</span></div></div><p class="cap">${esc(top.cap)}</p><div class="strip">${strip.map(p => `<span class="print">${pic(p)}</span>`).join('')}</div><p class="foot">${foot}</p></div><div class="row">${btn('share', 'Share it', 'main')}${btn('close', 'Done', 'soft')}</div>`); changed(); }
+async function shareRecap() {
+  const { c, w, top, strip, foot } = recapBits(), blob = await recapImage({ title: `${c.name}, week ${w.n}`, hero: artUrl(top), name: called(top.uid), cap: top.cap, strip: strip.map(artUrl), foot }), file = new File([blob], `side-quests-week-${w.n}.png`, { type: 'image/png' });
+  if (isPhone && navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] }).catch(e => { if (e.name !== 'AbortError') throw e; });
+  save(blob, file.name); say(window.claude ? 'Saving works on the real site, not in this preview' : 'Saved to your downloads');
+}
+const save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
+async function send(url, text) { if (isPhone && navigator.share && !window.claude) { try { await navigator.share({ url, text }); } catch (e) { if (e.name !== 'AbortError') pop(`<h2 tabindex="-1">Copy this link</h2><input readonly value="${esc(url)}" aria-label="Link">`); } return; } try { await navigator.clipboard.writeText(url); say('Link copied'); } catch { pop(`<h2 tabindex="-1">Copy this link</h2><input readonly value="${esc(url)}" aria-label="Link">`); } }
+
+// ---- little pop-ups ----
+function pop(html) { const d = $('#pop'); d.innerHTML = `${btn('unpop', ic('x'), 'icon shut', 'aria-label="Close"')}${html}`; if (!d.open) d.showModal(); (d.querySelector('input:not([type=radio])') || d.querySelector('h2'))?.focus(); hookProfile(); }
+const unpop = () => $('#pop').open && $('#pop').close();
+const asking = (title, text, a, yes, x = '') => pop(`<h2 tabindex="-1">${title}</h2><p>${text}</p><div class="row">${btn(a, yes, 'main', x)}${btn('unpop', 'Never mind', 'soft')}</div>`);
+const form = (id, title, label, go, value = '', max = 24, hint = '') => pop(`<h2 tabindex="-1">${title}</h2><form id="${id}"><label for="f-in">${label}</label><input id="f-in" maxlength="${max}" required autocomplete="off" value="${esc(value)}" placeholder="${esc(hint)}"><button class="main">${go}</button></form>`);
+function hookProfile() {
+  const u = $('#p-user'); if (!u || u.oninput) return; let t; const no = $('#p-no');
+  u.oninput = () => { u.value = u.value.toLowerCase().replace(/[^a-z0-9_]/g, ''); clearTimeout(t); const n = u.value; no.textContent = ''; if (n.length < 3 || n === S().me.username) return; t = setTimeout(async () => { const taken = await api.whoIs(n).catch(() => null); if (u.value === n) no.textContent = taken ? `@${n} is taken` : `@${n} is yours if you want it`; }, 350); };
+}
+const FORMS = {
+  async profile(f) { const name = f.querySelector('#p-name').value.trim(), username = f.querySelector('#p-user').value, no = f.querySelector('#p-no'); if (!name || !/^[a-z0-9_]{3,15}$/.test(username)) { no.textContent = 'Usernames are 3 to 15 letters, numbers or underscores.'; return; }
+    if (await run(async () => { if (username !== S().me.username && await api.whoIs(username)) { no.textContent = `@${username} is taken`; return false; } await api.saveProfile({ name, username, color: +f.querySelector('[name=color]:checked')?.value || 0 }); }, '', 'Someone may have just taken that name. Try another.')) { unpop(); document.activeElement?.blur(); draw(true); follow(); } },
+  async add(f) { await befriend(f.querySelector('#find').value.trim().toLowerCase().replace(/^@/, '')); const i = $('#find'); if (i) { i.value = ''; } },
+  async fcrew(f) { const name = f.querySelector('input').value.trim(); if (name && await run(async () => { crewId = await api.makeCrew(name); }, 'Crew made. Now invite people')) { keep.set('crew', crewId); week = null; tab = 'island'; unpop(); draw(true); } },
+  async frename(f) { const n = f.querySelector('input').value.trim(); if (n && await run(() => api.rename(crew().id, n), 'Renamed')) unpop(); },
+  async flink(f) { const m = /#(join|rival)\/([\w-]+)(?:\/([\w-]+))?/.exec(f.querySelector('input').value); if (!m) return say('That doesn’t look like a Side quests link'); unpop(); await use(m); }
+};
+async function befriend(name) {
+  const st = S(); if (!name) return; if (name === st.me.username) return say('That’s you');
+  await run(async () => { const id = /^[a-z0-9_]{3,15}$/.test(name) && await api.whoIs(name); if (!id) { say(`Nobody has the username @${name}`); return false; } const l = st.links.find(x => x.uid === id);
+    if (l?.status === 'friends') { say(`You’re already friends with @${name}`); return false; } if (l && !l.mine && l.status === 'asked') { await api.accept(id); say(`You and @${name} are friends`); return; } if (l?.status === 'asked') { say(`You already asked @${name}`); return false; } if (l) await api.drop(id); await api.ask(id); say(`Asked @${name}`); }, '', `Couldn’t add @${name}`);
+}
+// Opens a friend, crew or rival link, after login if that's needed
+async function use(m) {
+  sessionStorage.removeItem('sq-link'); if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  if (m[1] === 'add') { tab = 'friends'; draw(); return befriend(m[2]); }
+  if (m[1] === 'join') { if (S().crews.some(c => c.id === m[2])) { crewId = m[2]; return draw(true); } const card = await api.cardOf(m[2]); if (!card) return say('That crew doesn’t exist any more'); return asking(`Join ${esc(card.name)}?`, 'You’ll get the same quests and build the island together.', 'dojoin', 'Join', `data-id="${esc(m[2])}" data-k="${esc(m[3])}"`); }
+  const c = crew(), card = await api.cardOf(m[2]); if (!c) return say('Join or start a crew first'); if (!card || m[2] === c.id) return say('That link is for your own crew, or it’s gone');
+  asking(`Be rivals with ${esc(card.name)}?`, `${esc(c.name)} and ${esc(card.name)} will see each other’s photos after each week opens, once both crews add each other.`, 'dorival', 'Add them', `data-id="${esc(m[2])}"`);
+}
+function follow() { const m = pending(); if (m && api === cloud && S().stage === 'ready' && S().me.username) use(m); else if (m && api !== cloud) sessionStorage.setItem('sq-link', JSON.stringify([...m])); }
+const reminder = () => { const t = new Date(Date.now() + 864e5), d = t.toISOString().slice(0, 10).replace(/-/g, ''); save(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Side quests//EN', 'BEGIN:VEVENT', `UID:side-quests-daily-${d}@sidequests`, `DTSTAMP:${d}T000000Z`, `DTSTART:${d}T170000`, 'DURATION:PT10M', 'RRULE:FREQ=DAILY', 'SUMMARY:Do today’s side quest', `URL:${SITE}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Do today’s side quest', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')], { type: 'text/calendar' }), 'side-quests.ics'); say(window.claude ? 'This works on the real site, not in this preview' : 'Open the file to add it to your calendar'); };
+let installer = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; });
+
+// ---- photos you're adding ----
+async function chosen(file, i) { if (!file) return; try { const img = await load(file); draft = { i, img, cap: draft?.cap || '', crop: '.5', art: null }; await recut(); } catch { say('That file didn’t open as a photo. Try a JPEG or PNG.'); return; } tab = 'island'; draw(true); }
+function recut() { const d = draft; return d.cutting = (async () => { const blob = await prepare(d.img, d.crop === 'whole' ? { whole: true } : { pos: +d.crop }); if (d.url) URL.revokeObjectURL(d.url); d.blob = blob; d.url = URL.createObjectURL(blob); })(); }
+async function sealIt() {
+  if (!draft || busy) return; await draft.cutting; if (!draft) return;
+  const c = crew(), w = shown(), d = w.days[draft.i], was = lvl().n, cap = ($('#cap')?.value || '').trim(), first = !S().me.days[d.date];
+  if (w.open) { draft = null; draw(); return say('This week just opened, so it’s too late'); }
+  if (!await run(() => api.seal({ cid: c.id, date: d.date, blob: draft.blob, cap, late: d.when === 'past' }), first ? `Sealed. ${d.when === 'past' ? LATE_XP : XP} XP` : 'Sealed again', 'Couldn’t seal that. Check that the clock on your device is right.')) return;
+  document.activeElement?.blur(); draft = null; draw(true); const n = lvl().n; if (n > was) setTimeout(() => leveled(n), 500);
+}
+const leveled = n => pop(`<div class="lvl"><span class="big">${n}</span><h2 tabindex="-1">Level ${n}</h2></div>${pickable(crew()) ? `<p>You get to pick tomorrow’s quest for the whole crew.</p>${pickList()}${btn('unpop', 'Save my pick for later', 'link')}` : `<p>You earned a quest pick. Use it any day tomorrow’s quest isn’t taken.</p><div class="row">${btn('unpop', 'Nice', 'main')}</div>`}`);
+const pickList = () => { const c = crew(), t = addDays(today(c), 1); return `<div class="picks">${choices(weekNo(monday(t)), weekday(t)).map(q => btn('pickq', esc(q.text), '', `data-id="${q.id}"`)).join('')}</div>`; };
+
+// ---- taps ----
+const go = k => { const l = [null, ...rivals(crew())]; place = l[(l.indexOf(place) + k + l.length) % l.length]; draw(true); };
+const enter = async () => { api = signedInFor(); draw(); await api.start(); draw(true); follow(); };
+const signedInFor = () => (cloud.signedIn() ? cloud : demo);
+const A = {
+  async google() { if (!cloud.canLogin) return say(window.claude ? 'Google login only works on the real site, not in this preview' : 'Google login isn’t connected yet. The demo works, though'); try { await cloud.signIn(); await enter(); } catch (e) { console.error(e); const w = cloud.whyNot(e); if (w) say(w); } },
+  async demo() { api = demo; keep.set('demo', 1); await demo.start(); week = null; draw(true); }, async retry() { await api.start(); draw(true); }, exit() { keep.set('demo'); api = null; tab = 'island'; draw(true); },
+  reset() { for (const k of Object.keys(localStorage)) if (/^sq-(drop|seen)-basement|^sq-seen-(dorm4b|leftshoe)/.test(k)) localStorage.removeItem(k); draft = null; place = null; tab = 'island'; demo.reset(); draw(true); }, skip() { draft = null; demo.skip(); },
+  tab(b) { tab = b.dataset.k; draw(true); $('#page').scrollTop = 0; }, lv() { tab = 'you'; draw(true); },
+  day(b) { tap(+b.dataset.id); }, late(b) { draft = { i: +b.dataset.i, cap: '' }; draw(true); }, sample() { draft = { i: 6, art: [6, 0], cap: '' }; draw(true); }, cancel() { draft = null; document.activeElement?.blur(); draw(true); },
+  async crop(b) { draft.cap = $('#cap').value; draft.crop = b.dataset.v; await recut(); draw(); }, seal: sealIt,
+  async peek() { const c = crew(), w = shown(); showMine(w.days.find(x => x.when === 'today')); }, redo(b) { unpop(); draft = { i: +b.dataset.id, cap: '' }; draw(true); }, async unseal(b) { const d = shown().days[+b.dataset.id]; if (await run(() => api.unseal(crew().id, d.date), 'Taken back')) unpop(); },
+  async nudgeall() { const c = crew(), d = shown().days.find(x => x.when === 'today'), l = c.members.filter(m => !d.by.includes(m)); await run(() => Promise.all(l.map(m => api.nudge(c.id, m, d.date))), `Nudged ${l.length === 1 ? called(l[0]) : `${l.length} people`}. They’ll see it when they open the app`); },
+  picker() { pop(`<h2 tabindex="-1">Tomorrow’s quest</h2><p>The whole crew does the one you pick.</p>${pickList()}`); }, async pickq(b) { const c = crew(); if (await run(() => api.pick(c.id, addDays(today(c), 1), b.dataset.id), 'Locked in for tomorrow')) unpop(); },
+  tour() { const w = shown(), has = i => w.photos.some(p => p.date === w.days[i].date), l = [0, 1, 2, 3, 4, 5, 6].filter(has); openView(l.find(i => !keep.get(`seen-${w.k}-${i}`)) ?? l[0]); }, viewday(b) { openView(+b.dataset.id, view.side); }, side(b) { view.side = b.dataset.k; view.n = 0; drawView(); }, slide(b) { slide(+b.dataset.k); },
+  async like(b) { const c = crew(), w = shown(), on = b.getAttribute('aria-pressed') !== 'true'; if (await run(() => api.like(c.id, w.mon, b.dataset.id, on))) setTimeout(() => { if (view) drawView(); }, 60); },
+  vote: startVote, pickone(b) { choose(+b.dataset.k); }, tie() { choose(Math.random() * 2 | 0, false); }, recap, async share() { await run(shareRecap); },
+  close() { $('#over').close(); }, unpop, home() { place = null; draw(true); }, now() { week = null; draw(true); }, prev() { go(-1); }, nxt() { go(1); }, go(b) { week = b.dataset.week; place = null; tab = 'island'; draw(true); },
+  crews() { const st = S(); pop(`<h2 tabindex="-1">Your crews</h2><div class="picks">${st.crews.map(c => btn('usecrew', `${esc(c.name)}${c.id === crewId ? ic('check') : ''}`, '', `data-id="${esc(c.id)}"`)).join('')}</div><div class="row">${st.crews.length < 5 ? btn('newcrew', 'New crew', 'soft') : ''}${btn('joinask', 'I have a link', 'soft')}</div>`); }, usecrew(b) { crewId = b.dataset.id; keep.set('crew', crewId); week = null; place = null; draft = null; unpop(); draw(true); },
+  newcrew() { form('fcrew', 'Name your crew', 'Crew name', 'Make it', '', 24, 'The Basement'); }, joinask() { form('flink', 'Got a link?', 'Paste it here', 'Go', '', 300); }, renameask() { form('frename', 'Rename the crew', 'Crew name', 'Save', crew().name); },
+  invite() { const c = crew(), st = S(); if (!c) return A.newcrew(); const l = st.links.filter(x => x.status === 'friends' && !c.members.includes(x.uid)); pop(`<h2 tabindex="-1">Invite people</h2><p>Anyone with the link can join, up to 12 people.</p><div class="row">${btn('crewlink', isPhone ? 'Send the link' : 'Copy the link', 'main')}</div>${l.length ? `<h3>Or pick a friend</h3><ul class="list">${l.map(x => `<li>${face(x.uid)}<div><b>${esc(who(x.uid).name)}</b><small>@${esc(who(x.uid).username)}</small></div>${c.invited.includes(x.uid) ? '<small>Invited</small>' : btn('askin', 'Invite', 'soft sm', `data-id="${esc(x.uid)}"`)}</li>`).join('')}</ul>` : ''}`); },
+  crewlink() { const c = crew(); send(`${SITE}#join/${c.id}/${c.key}`, `Join ${c.name} on Side quests`); }, async askin(b) { if (await run(() => api.invite(crew().id, b.dataset.id), `Invited ${called(b.dataset.id)}`)) setTimeout(() => $('#pop').open && A.invite(), 80); },
+  friendlink() { send(`${SITE}#add/${S().me.username}`, 'Add me on Side quests'); }, rivallink() { send(`${SITE}#rival/${crew().id}`, `${crew().name} wants to be rivals`); }, rivalask() { form('flink', 'Add a rival crew', 'Paste their rival link', 'Go', '', 300); },
+  async dojoin(b) { const id = b.dataset.id; if (await run(() => api.join(id, b.dataset.k), 'You’re in', 'That link doesn’t work any more, or the crew is full')) { crewId = id; keep.set('crew', id); week = null; tab = 'island'; unpop(); draw(true); } }, async dorival(b) { const k = await run(() => api.addRival(crew().id, b.dataset.id), 'Added. They need to add you back too'); if (k) unpop(); }, async unrival(b) { await run(() => api.dropRival(crew().id, b.dataset.id), 'Removed'); },
+  async joincrew(b) { const id = b.dataset.id; if (await run(() => api.join(id), 'You’re in')) { crewId = id; keep.set('crew', id); week = null; draw(true); } }, async decline(b) { await run(() => api.decline(b.dataset.id)); },
+  newkey() { run(() => api.newKey(crew().id), 'Old invite links don’t work any more'); }, leaveask() { asking('Leave this crew?', 'Photos you already sealed stay with them. You can delete those from the photo itself first.', 'leave', 'Leave'); }, async leave() { const id = crew().id; if (await run(() => api.leave(id), 'You left')) { crewId = null; week = null; unpop(); tab = 'island'; draw(true); } },
+  kickask(b) { asking(`Remove ${esc(called(b.dataset.id))}?`, 'They won’t be able to come back with the invite link.', 'kick', 'Remove', `data-id="${esc(b.dataset.id)}"`); }, async kick(b) { if (await run(() => api.kick(crew().id, b.dataset.id), 'Removed')) unpop(); },
+  async accept(b) { await run(() => api.accept(b.dataset.id), `You and ${called(b.dataset.id)} are friends`); }, async drop(b) { if (await run(() => api.drop(b.dataset.id))) unpop(); }, async block(b) { if (await run(() => api.block(b.dataset.id), 'Blocked. They can’t add you again')) unpop(); },
+  friend(b) { const id = b.dataset.id, p = who(id), c = crew(), x = `data-id="${esc(id)}"`; pop(`<div class="lvl">${face(id, 'xl')}<div><h2 tabindex="-1">${esc(p.name)}</h2><p>@${esc(p.username)}, level ${level(p.xp).n}</p></div></div><div class="stack">${c && !c.members.includes(id) ? (c.invited.includes(id) ? '<p>You invited them to your crew.</p>' : btn('askin', `Invite to ${esc(c.name)}`, 'main', x)) : ''}${btn('drop', 'Remove friend', 'soft', x)}${btn('block', 'Block', 'soft', x)}</div>`); },
+  editme() { pop(`<h2 tabindex="-1">Edit your profile</h2>${profileForm()}`); }, async sea(b) { await run(() => api.setSea(b.dataset.k)); }, look(b) { keep.set('look', b.dataset.k); useLook(); draw(); }, remind: reminder,
+  async install() { if (installer) { installer.prompt(); installer = null; return; } const ios = /iPhone|iPad/.test(navigator.userAgent); pop(`<h2 tabindex="-1">Put it on your home screen</h2><p>${ios ? 'In Safari, tap the Share button, then Add to Home Screen.' : isPhone ? 'Open your browser’s menu, then tap Install or Add to Home screen.' : 'On a Mac in Safari, choose File, then Add to Dock. In Chrome, use the install button in the address bar.'}</p>`); },
+  async out() { await run(async () => { await cloud.signOut(); location.reload(); }); }, deleteask() { asking('Delete your account?', 'This deletes your photos, streak, friends and username everywhere. You can’t undo it. Google will ask you to log in once more first.', 'delete', 'Delete everything'); }, async delete() { await run(async () => { await cloud.deleteAccount(); location.reload(); }); }
+};
+async function showMine(d) { const c = crew(); await run(async () => { const p = await api.mine(c.id, d.date); if (!p) return false; pop(`<h2 tabindex="-1">${esc(d.q.text)}</h2><div class="print one">${pic(p)}</div><p>${esc(p.cap)}</p><div class="row">${btn('redo', 'Redo it', 'main', `data-id="${d.i}"`)}${btn('unseal', 'Delete it', 'soft', `data-id="${d.i}"`)}</div>`); }); }
+function tap(i) { const c = crew(); if (!c || dropping) return; const w = shown(), d = w.days[i]; if (w.open) { const l = place ? S().photos[at(place, w.mon)] : w.photos; if (l?.some(p => p.date === d.date)) openView(i); return; } if (d.mine) return showMine(d); if (d.when === 'today') { draft = null; return draw(true); } if (d.when === 'past') { draft = { i, cap: '' }; return draw(true); } }
+function useLook() { const l = keep.get('look') || 'auto', r = document.documentElement; if (l === 'auto') { if (!r.dataset.host) delete r.dataset.theme; } else r.dataset.theme = l; }
+
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a]?.(b); else if (e.target.matches('dialog#pop')) unpop(); });
+document.addEventListener('submit', e => { e.preventDefault(); FORMS[e.target.id]?.(e.target); });
+document.addEventListener('change', e => { if (e.target.dataset?.file) { chosen(e.target.files[0], +e.target.dataset.file); e.target.value = ''; } });
+document.addEventListener('input', e => { if (e.target.id === 'cap' && draft) draft.cap = e.target.value; });
+document.addEventListener('keydown', e => { if (e.target.id === 'cap' && e.key === 'Enter') sealIt(); else if (view && /^Arrow(Left|Right)$/.test(e.key) && $('#over').open) { e.preventDefault(); slide(e.key === 'ArrowLeft' ? -1 : 1); } });
+$('#over').addEventListener('close', () => { view = game = null; draw(true); });
+addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/')), c = api && crew(); if (f && c && !shown().open) { const d = shown().days; chosen(f, draft?.i ?? d.find(x => x.when === 'today').i); } });
+addEventListener('hashchange', follow);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && api) { api.refresh(); draw(); } });
+setInterval(() => { if (api && !document.hidden && !dropping) draw(); }, 20000);
+onChange(() => { if (!dropping) draw(); if (view && $('#over').open && $('#over').dataset.kind === 'view' && !$('#reel')?.children.length) drawView(); });
+
+useLook(); isle = createIsland($('#world'), tap); if (!isle) $('#stage').classList.add('flat');
+if ('serviceWorker' in navigator && !window.claude && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+draw();
+(async () => {
+  if (cloud.canLogin) { try { await cloud.ready(); } catch (e) { console.error(e); } }
+  if (cloud.signedIn()) return enter();
+  if (keep.get('demo') && !pending()) return A.demo();
+  follow(); draw();
+})();

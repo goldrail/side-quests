@@ -1,5 +1,5 @@
-// The 3D island. createIsland(canvas, onTap) returns the controls the app uses.
-function createIsland(canvas, onTap) {
+// The 3D island. createIsland(canvas, onTap) returns the controls the app uses, or null without WebGL.
+export function createIsland(canvas, onTap) {
   if (!window.THREE) return null;
   const T3 = THREE, calm = matchMedia('(prefers-reduced-motion: reduce)');
   let ren;
@@ -14,7 +14,7 @@ function createIsland(canvas, onTap) {
   scene.add(hemi, sun, sun.target);
 
   const PLASTER = new T3.Color('#fbf8f0').convertSRGBToLinear(), col = c => new T3.Color(c).convertSRGBToLinear();
-  const mat = c => { const m = new T3.MeshLambertMaterial({ color: col(c), flatShading: false }); m.userData.c = m.color.clone(); return m; };
+  const mat = c => { const m = new T3.MeshLambertMaterial({ color: col(c) }); m.userData.c = m.color.clone(); return m; };
   const add = (g, geo, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new T3.Mesh(geo, mat(c)); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
   const box = (w, h, d) => new T3.BoxGeometry(w, h, d), ball = (r, a = 24) => new T3.SphereGeometry(r, a, 18), cyl = (a, b, h, s = 28) => new T3.CylinderGeometry(a, b, h, s), cone = (r, h, s = 24) => new T3.ConeGeometry(r, h, s);
   const squash = (m, x, y, z) => (m.scale.set(x, y, z), m);
@@ -66,48 +66,44 @@ function createIsland(canvas, onTap) {
     }
   ];
   const SPOTS = [[-1.55, 1.75], [0, -.1], [-2.6, -.35], [1.95, 1.2], [.2, 2.55], [-1.25, -2.15], [1.75, -1.45]];
-  const LAND = [['#5fbf5a', '#f6e3a8', '#4aa64a'], ['#ff8f7a', '#ffe9d2', '#e86a5a'], ['#57b8d9', '#f3f0e4', '#3c97bb']];
-  const islands = LAND.map((c, n) => {
-    const g = new T3.Group(); g.position.x = n * 26; scene.add(g);
-    const blob = (r, h, k) => { const s = new T3.Shape(), N = 40; for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, q = r * (1 + .05 * Math.sin(a * 3 + n * 2) + .035 * Math.sin(a * 5 + 1 + n)); s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } return new T3.ExtrudeGeometry(s, { depth: h, bevelEnabled: true, bevelSize: k, bevelThickness: k, bevelSegments: 4 }).rotateX(-Math.PI / 2); };
-    const foam = new T3.Mesh(blob(4.75, .01, .01), new T3.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .45 })); foam.position.y = -.62; g.add(foam);
-    add(g, blob(4.05, .3, .12), c[1], 0, -.56, 0); add(g, blob(3.65, .22, .12), c[0], 0, -.34, 0);
-    for (const [x, z, s] of [[-3.1, 1.15, .8], [3.1, -.1, 1], [-2.75, -1.75, 1.1], [.35, -2.9, .95], [2.75, 2.15, .7], [-.65, 3.2, .65]]) { const t = new T3.Group(); t.position.set(x, 0, z); t.scale.setScalar(s); g.add(t); add(t, cyl(.07, .1, .4, 10), '#8a5a35', 0, .2, 0); add(t, ball(.34), c[2], 0, .62, 0); add(t, ball(.22), c[0], .1, .9, .04); }
-    const marks = SPOTS.map(([x, z], q) => {
-      const m = new T3.Group(), k = n ? (q + n * 3) % 7 : q; m.position.set(SPOTS[k][0], 0, SPOTS[k][1]); m.scale.setScalar(.92);
-      m.rotation.y = Math.atan2(m.position.x, m.position.z) * .45; build[q](m); g.add(m);
-      const hit = new T3.Mesh(cyl(.85, .85, 2, 10), new T3.MeshBasicMaterial({ visible: false })); hit.position.y = 1; hit.userData.q = q; m.add(hit); m.userData.hit = hit;
-      m.userData.paint = n ? 1 : 0; m.userData.goal = n ? 1 : 0; m.userData.show = 1; m.userData.size = 1;
-      return m;
-    });
-    return { g, marks };
+  const LAND = [['#5fbf5a', '#f6e3a8', '#4aa64a'], ['#ff8f7a', '#ffe9d2', '#e86a5a'], ['#57b8d9', '#f3f0e4', '#3c97bb'], ['#e9b44c', '#fff1d0', '#cf8f2a'], ['#b79ae0', '#f4ecff', '#8f6cc4']];
+  const g = new T3.Group(); scene.add(g);
+  const blob = (r, h, k) => { const s = new T3.Shape(), N = 40; for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, q = r * (1 + .05 * Math.sin(a * 3) + .035 * Math.sin(a * 5 + 1)); s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } return new T3.ExtrudeGeometry(s, { depth: h, bevelEnabled: true, bevelSize: k, bevelThickness: k, bevelSegments: 4 }).rotateX(-Math.PI / 2); };
+  const foam = new T3.Mesh(blob(4.75, .01, .01), new T3.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .45 })); foam.position.y = -.62; g.add(foam);
+  const parts = [[], [], []]; // meshes that take each land color
+  parts[1].push(add(g, blob(4.05, .3, .12), LAND[0][1], 0, -.56, 0)); parts[0].push(add(g, blob(3.65, .22, .12), LAND[0][0], 0, -.34, 0));
+  for (const [x, z, s] of [[-3.1, 1.15, .8], [3.1, -.1, 1], [-2.75, -1.75, 1.1], [.35, -2.9, .95], [2.75, 2.15, .7], [-.65, 3.2, .65]]) { const t = new T3.Group(); t.position.set(x, 0, z); t.scale.setScalar(s); g.add(t); add(t, cyl(.07, .1, .4, 10), '#8a5a35', 0, .2, 0); parts[2].push(add(t, ball(.34), LAND[0][2], 0, .62, 0)); parts[0].push(add(t, ball(.22), LAND[0][0], .1, .9, .04)); }
+  const marks = SPOTS.map((_, q) => {
+    const m = new T3.Group(); build[q](m); g.add(m);
+    const hit = new T3.Mesh(cyl(.85, .85, 2, 10), new T3.MeshBasicMaterial({ visible: false })); hit.position.y = 1; hit.userData.q = q; m.add(hit);
+    Object.assign(m.userData, { hit, paint: 0, goal: 0, show: 0, size: 0, pop: 0 }); return m;
   });
-  const pad = new T3.Mesh(new T3.RingGeometry(.62, .84, 40).rotateX(-Math.PI / 2), new T3.MeshBasicMaterial({ color: 0xffffff })); pad.position.set(SPOTS[6][0], .03, SPOTS[6][1]); islands[0].g.add(pad);
-
+  const pad = new T3.Mesh(new T3.RingGeometry(.62, .84, 40).rotateX(-Math.PI / 2), new T3.MeshBasicMaterial({ color: 0xffffff })); pad.visible = false; g.add(pad);
   const paint = (m, t) => m.traverse(o => { if (o.isMesh && o.material.userData.c) o.material.color.copy(PLASTER).lerp(o.material.userData.c, t); });
-  islands[0].marks.forEach(m => paint(m, 0));
+  const spot = q => SPOTS[(q + (key.seed || 0)) % 7];
 
-  let cur = 0, camX = 0, spin = -.25, vel = 0, drag = null, night = 0, nightGoal = 0, on = true, last = 0, dirty = true, w = 0, h = 0;
-  const size = () => { w = canvas.clientWidth; h = canvas.clientHeight; if (!w || !h) return; ren.setSize(w, h, false); cam.aspect = w / h; const d = Math.max(17.6, 18.8 / Math.min(cam.aspect, 1.3)); cam.userData.d = d; cam.updateProjectionMatrix(); dirty = true; };
+  let cost = 8, next = 0, key = {}, spin = -.25, vel = 0, drag = null, enter = 1, on = true, last = 0, dirty = true, w = 0, h = 0;
+  const place = () => marks.forEach((m, q) => { const [x, z] = spot(q); m.position.set(x, 0, z); m.rotation.y = Math.atan2(x, z) * .45; });
+  const size = () => { w = canvas.clientWidth; h = canvas.clientHeight; if (!w || !h) return; ren.setSize(w, h, false); cam.aspect = w / h; cam.userData.d = Math.max(17.6, 18.8 / Math.min(cam.aspect, 1.3)); cam.updateProjectionMatrix(); dirty = true; next = 0; };
   const ro = new ResizeObserver(size); ro.observe(canvas); size();
   function frame(now) {
     requestAnimationFrame(frame); if (!on || document.hidden || !w) { last = now; return; }
+    if (now < next) return; // a slow device draws less often, so the rest of the app stays quick
+    if (last && now > last) cost += (Math.min(400, now - last - Math.max(0, next - last)) - cost) * .2;
     const dt = Math.min(.05, (now - last) / 1000); last = now; const still = calm.matches;
     if (!drag) { if (!still) spin += dt * .13; if (Math.abs(vel) > .001) { spin += vel; vel *= .93; dirty = true; } }
-    const ease = still ? 1 : 1 - Math.exp(-dt * 5), nx = cur * 26; let moving = Math.abs(camX - nx) > .01 || Math.abs(night - nightGoal) > .01;
-    camX += (nx - camX) * ease; night += (nightGoal - night) * ease;
-    islands.forEach(({ marks }) => marks.forEach(m => { const u = m.userData;
+    const ease = still ? 1 : 1 - Math.exp(-dt * 5); let moving = enter < .999; enter += (1 - enter) * ease;
+    marks.forEach(m => { const u = m.userData;
       if (u.paint !== u.goal) { u.paint = Math.abs(u.goal - u.paint) < .02 ? u.goal : u.paint + (u.goal - u.paint) * ease; paint(m, u.paint); u.pop = 1; moving = true; }
-      u.pop = (u.pop || 0) * (1 - ease); u.size += (u.show - u.size) * ease; if (Math.abs(u.show - u.size) > .005) moving = true;
-      m.scale.setScalar(Math.max(.001, .92 * u.size * (1 + .22 * Math.sin((u.pop || 0) * Math.PI)))); m.visible = u.size > .02;
-      if (u.float && !still) u.float.position.y = 1.55 + Math.sin(now / 900) * .06; }));
+      u.pop *= 1 - ease; if (Math.abs(u.show - u.size) > .003) { u.size += (u.show - u.size) * ease; moving = true; } else u.size = u.show;
+      m.scale.setScalar(Math.max(.001, .95 * u.size * (1 + .22 * Math.sin(u.pop * Math.PI)))); m.visible = u.size > .02;
+      if (u.float && !still) u.float.position.y = 1.55 + Math.sin(now / 900) * .06; });
     const s = still ? 1 : 1 + .1 * Math.sin(now / 260); pad.scale.set(s, 1, s);
     if (still && !moving && !dirty && !drag) return; dirty = false;
-    islands.forEach((i, n) => { i.g.rotation.y = n === cur || Math.abs(camX - n * 26) < 13 ? spin : 0; });
-    const d = cam.userData.d; cam.position.set(camX, d * .56, d * .83); cam.lookAt(camX, .35, 0);
-    sun.position.set(camX - 7, 12, 7); sun.target.position.set(camX, 0, 0);
-    hemi.intensity = .72 - .12 * night; sun.intensity = .72 + .12 * night;
+    g.rotation.y = spin; g.scale.setScalar(.8 + .2 * enter); g.position.y = (1 - enter) * -1.5;
+    const d = cam.userData.d; cam.position.set(0, d * .56, d * .83); cam.lookAt(0, .35, 0);
     ren.render(scene, cam);
+    next = cost > 40 ? now + Math.min(500, cost * 4) : 0;
   }
   requestAnimationFrame(frame);
   const ray = new T3.Raycaster(), pt = new T3.Vector2();
@@ -115,12 +111,18 @@ function createIsland(canvas, onTap) {
   canvas.addEventListener('pointermove', e => { if (!drag) return; vel = (e.clientX - drag.x) * .008; spin += vel; drag.x = e.clientX; dirty = true; });
   const end = e => { const d = drag; drag = null; if (!d || e.type === 'pointercancel' || Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) return; vel = 0;
     const r = canvas.getBoundingClientRect(); pt.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); ray.setFromCamera(pt, cam);
-    const hit = ray.intersectObjects(islands[cur].marks.map(m => m.userData.hit))[0]; if (hit) onTap(hit.object.userData.q); };
+    const hit = ray.intersectObjects(marks.filter(m => m.visible).map(m => m.userData.hit).concat(pad.visible ? [pad] : []))[0]; if (hit) onTap(hit.object === pad ? pad.userData.q : hit.object.userData.q); };
   canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
   return {
-    set({ island = cur, done, open, night: nt }) { cur = island; if (nt != null) nightGoal = nt ? 1 : 0; const L = islands[0].marks; if (done) L.forEach((m, q) => { m.userData.show = done[q] ? 1 : 0; }); if (open != null) L.forEach(m => { m.userData.goal = open ? 1 : 0; }); pad.visible = !!done && !done[6]; dirty = true; },
-    reveal(q) { islands[0].marks[q].userData.goal = 1; dirty = true; },
-    snap() { islands[0].marks.forEach(m => { m.userData.size = m.userData.show; m.userData.paint = m.userData.goal; paint(m, m.userData.goal); }); night = nightGoal; dirty = true; },
-    run(v) { on = v; dirty = true; }
+    // id: which island this is. sizes: 0 to 1 for each day. color: painted or still white. today: the day to put a ring on
+    set({ id, seed = 0, land = 0, sizes, color, today = -1 }) {
+      const fresh = id !== key.id; key = { id, seed };
+      if (fresh) { place(); const c = LAND[land % LAND.length]; parts.forEach((l, i) => l.forEach(m => m.material.color.copy(col(c[i])))); enter = 0; }
+      marks.forEach((m, q) => { const u = m.userData; u.show = sizes[q]; u.goal = color ? 1 : 0; if (fresh) { u.size = u.show; u.paint = u.goal; paint(m, u.paint); } });
+      pad.visible = today >= 0 && !sizes[today]; if (pad.visible) { const [x, z] = spot(today); pad.position.set(x, .03, z); pad.userData.q = today; } dirty = true; next = 0;
+    },
+    paint(q, v) { marks[q].userData.goal = v; dirty = true; },
+    white() { marks.forEach(m => { m.userData.goal = m.userData.paint = 0; paint(m, 0); }); dirty = true; },
+    run(v) { if (v !== on) { on = v; dirty = true; } }
   };
 }
