@@ -1,14 +1,14 @@
 // The 3D island. createIsland(canvas, onTap) returns the controls the app uses, or null without WebGL.
 export function createIsland(canvas, onTap) {
   if (!window.THREE) return null;
-  const T3 = THREE, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const T3 = THREE, mq = matchMedia('(prefers-reduced-motion: reduce)'), calm = { get matches() { return mq.matches || document.documentElement.dataset.motion === 'less'; } };
   let ren;
   try { ren = new T3.WebGLRenderer({ canvas, alpha: true, antialias: true }); } catch { return null; }
   ren.outputEncoding = T3.sRGBEncoding;
   ren.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   ren.shadowMap.enabled = true; ren.shadowMap.type = T3.PCFSoftShadowMap;
   const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(30, 1, .1, 200);
-  const hemi = new T3.HemisphereLight(0xffffff, 0xd8c48a, .72), sun = new T3.DirectionalLight(0xfff6e0, .72);
+  const hemi = new T3.HemisphereLight(0xffffff, 0xb9c4bd, .74), sun = new T3.DirectionalLight(0xfff6e0, .72);
   sun.position.set(-7, 12, 7); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, far: 40 }); sun.shadow.bias = -.002; sun.shadow.normalBias = .03;
   scene.add(hemi, sun, sun.target);
@@ -66,7 +66,7 @@ export function createIsland(canvas, onTap) {
     }
   ];
   const SPOTS = [[-1.55, 1.75], [0, -.1], [-2.6, -.35], [1.95, 1.2], [.2, 2.55], [-1.25, -2.15], [1.75, -1.45]];
-  const LAND = [['#5fbf5a', '#f6e3a8', '#4aa64a'], ['#ff8f7a', '#ffe9d2', '#e86a5a'], ['#57b8d9', '#f3f0e4', '#3c97bb'], ['#e9b44c', '#fff1d0', '#cf8f2a'], ['#b79ae0', '#f4ecff', '#8f6cc4']];
+  const LAND = [['#86b37b', '#efe4c8', '#5f9463'], ['#d99a86', '#f4e6d8', '#bf7565'], ['#83b3bd', '#eeebe0', '#5c93a1'], ['#d3b272', '#f3ead3', '#b28d4a'], ['#a99bc6', '#eeeaf4', '#8475a8']];
   const g = new T3.Group(); scene.add(g);
   const blob = (r, h, k) => { const s = new T3.Shape(), N = 40; for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, q = r * (1 + .05 * Math.sin(a * 3) + .035 * Math.sin(a * 5 + 1)); s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } return new T3.ExtrudeGeometry(s, { depth: h, bevelEnabled: true, bevelSize: k, bevelThickness: k, bevelSegments: 4 }).rotateX(-Math.PI / 2); };
   const foam = new T3.Mesh(blob(4.75, .01, .01), new T3.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .45 })); foam.position.y = -.62; g.add(foam);
@@ -90,7 +90,7 @@ export function createIsland(canvas, onTap) {
     requestAnimationFrame(frame); if (!on || document.hidden || !w) { last = now; return; }
     if (now < next) return; // a slow device draws less often, so the rest of the app stays quick
     if (last && now > last) cost += (Math.min(400, now - last - Math.max(0, next - last)) - cost) * .2;
-    const dt = Math.min(.05, (now - last) / 1000); last = now; const still = calm.matches;
+    const dt = Math.min(.2, (now - last) / 1000); last = now; const still = calm.matches;
     if (!drag) { if (!still) spin += dt * .13; if (Math.abs(vel) > .001) { spin += vel; vel *= .93; dirty = true; } }
     const ease = still ? 1 : 1 - Math.exp(-dt * 5); let moving = enter < .999; enter += (1 - enter) * ease;
     marks.forEach(m => { const u = m.userData;

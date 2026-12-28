@@ -1,18 +1,18 @@
 # Side quests
 
-**One dumb real life quest a day with your friends. Nobody sees anyone's photo until Sunday at 8.**
+**One dumb real life quest a day with your friends. Post it, see how everyone else did it, and vote on Sunday.**
 
 ### [Open Side quests](https://goldrail.github.io/side-quests/)
 
 Nothing to install. It runs in your browser, and you can add it to your phone's home screen like an app.
 
-Your crew gets the same quest every morning, like "hire an animal and give it a job title". You do it, take a photo or a short clip and seal it. Your friends can see *that* you did it, but not *what* you did. On Sunday night the whole week opens at once, and you find out how everyone else handled it.
+Your crew gets the same quest every morning, like "hire an animal and give it a job title". You do it, take a photo or a short clip, edit it like a story and post it. Your crew sees it right away. On Sunday night you all vote on who went hardest that week.
 
 <p>
-  <img src="docs/images/quest.png" width="24%" alt="Today's quest, Make your shoe look famous, under a white 3D island">
-  <img src="docs/images/feed.png" width="24%" alt="The feed, with who finished today and photos locked until Sunday">
-  <img src="docs/images/open.png" width="24%" alt="Sunday at 8 PM: the island is in full color">
-  <img src="docs/images/photos.png" width="24%" alt="Swiping through how each friend did the same quest">
+  <img src="docs/images/quest.png" width="24%" alt="Today's quest, Make your shoe look famous, under a small 3D island">
+  <img src="docs/images/editor.png" width="24%" alt="The editor, with text, a sticker and a neon drawing on a photo">
+  <img src="docs/images/feed.png" width="24%" alt="The feed, with today's posts">
+  <img src="docs/images/profile.png" width="24%" alt="A profile with a banner, a ring, stats and a calendar">
 </p>
 
 *Screenshots use the demo's pretend crew.*
@@ -21,38 +21,38 @@ Your crew gets the same quest every morning, like "hire an animal and give it a 
 
 - **It gets you off your phone.** A quest takes a few minutes, and it happens in real life.
 - **Everyone does the same thing.** Five friends given one silly instruction come back with five different photos.
-- **The wait is the point.** Nobody can copy, nobody can scroll, and Sunday night turns into something you do together.
+- **A friend posting is a reason to open it.** You see their version, and yours is still missing.
 - **Picking beats rating.** You choose between two photos at a time, the way Beli ranks restaurants, until the week has a winner.
 
 ## How a week goes
 
 1. **Monday to Sunday:** a new quest every day. There are 84 of them, and all of them work anywhere. Each has a hint and an easy version you can do from a chair. Every day someone finishes adds a landmark to your crew's 3D island, in plain white.
-2. **Sunday, 8 PM:** the island fills with color. Tap a landmark to swipe through everyone's version of that quest.
-3. **Vote:** which went harder? You get a recap card to share.
-4. **Visit rivals:** crews that add each other can tour each other's islands and see the same quests done by different people.
+2. **Sunday, 8 PM:** the island fills with color and the vote opens. Which went harder? You get a recap card to share.
+3. **Visit rivals:** crews that add each other can tour each other's islands and see the same quests done by different people.
 
 ## What's in it
 
-- **Google login**, with your own username
-- **Hints that fit where you live:** the app asks once if you're in a city, a suburb, a campus, the countryside or mostly at home. Nobody else can see your answer
+- **The editor:** move, zoom, turn and flip your photo or clip, add text in five fonts, stickers and drawings, and change it with nine filters and seven adjustments. It has undo, and it works with touch, a mouse or a keyboard
 - **Clips:** pick the best 6 seconds of any video
-- **Feed:** see who finished what and hype them up. Photos join in once the week opens
+- **Feed:** everyone's posts, newest first
+- **Profiles:** a banner, a ring, a title and a bio, with your stats, badges, recent posts and a calendar of your last 18 weeks
+- **Things to unlock:** 12 banners, 9 rings, 13 titles and 9 sea colors, from finishing quests, keeping streaks, leveling up and winning weeks
 - **Leaderboard** for you and your friends, this week or all time
 - **Friends:** add people by username or link, and accept, decline, remove or block
 - **Crews:** up to 12 people, joined by invite link or from your friends list. You can be in more than one
 - **Streaks:** every 7 days in a row saves you a day off, so one missed day doesn't end it
-- **Rewards:** some days hide a bonus of up to 40 XP, and there are 12 badges to earn
-- **Levels:** 40 XP per quest, or 20 if you do it late. Leveling up lets you pick tomorrow's quest for everyone
-- **Sea colors** to unlock as you finish quests
+- **XP:** 40 per quest, or 20 if you do it late. Some days hide a bonus of up to 40. Leveling up lets you pick tomorrow's quest for everyone
+- **Hints that fit where you live:** a city, a suburb, a campus, the countryside or mostly at home. Nobody else can see your answer
+- **Settings** for light and dark, sound, confetti, vibration, movement, reminders and saving copies
 - **Nudges** for friends who haven't done today's
-- **Light and dark mode**, a wide layout for computers, and an icon on your home screen
-- **A demo** that needs no account
+- **Google login**, or a demo that needs no account
 
 ## Your photos
 
-- The database itself keeps a photo or clip locked until Sunday, so it isn't only hidden on screen.
-- After that, only your crew and the rival crews you've both added can see it.
-- You can redo or delete a photo. Deleting your account deletes your photos, friends, streak and username.
+- Your crew sees a post as soon as you share it. Rival crews you've both added can see it once the week ends. No other user can, and the database itself enforces that. Whoever runs the database can see what is saved.
+- Anything posted before live posting arrived was promised a Sunday reveal, so it stays locked until then.
+- You can fix the caption, redo a post or delete it. Deleting your account deletes your photos, friends, streak and username.
+- Editing happens on your device. Only the finished version is uploaded, without hidden details like where it was taken.
 
 ## Where it stands
 
@@ -98,7 +98,9 @@ Plain HTML, CSS and JavaScript, with [three.js](https://threejs.org) for the isl
 | `time.js`, `progress.js` | Weeks and time zones, then XP, bonuses, badges and streaks |
 | `cloud.js` | The real thing: login, friends, crews and photos |
 | `demo.js`, `shots.js` | The pretend crew and their pictures |
-| `photo.js` | Cropping photos, shrinking clips and drawing the recap card |
+| `editor.js` | The story editor |
+| `photo.js` | Opening photos, recording clips and drawing the recap card |
+| `looks.js` | Banners, rings, titles and the calendar |
 | `firebase/firestore.rules` | Who can see and change what |
 | `sw.js` | Opens the app without internet |
 | `lib/` | three.js and Firebase, kept here so nothing loads from elsewhere |

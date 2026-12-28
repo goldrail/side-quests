@@ -18,11 +18,18 @@ beforeEach(async () => { await env.clearFirestore(); await admin(async d => {
 
 test('nobody logged out can read anything', async () => { for (const p of ['crews/c', 'cards/c', 'people/ann', 'usernames/ann']) await no(getDoc(doc(out(), p))); });
 test('only you can see your progress', async () => { await yes(setDoc(doc(as('ann'), 'users/ann'), { days: {} })); await no(getDoc(doc(as('bob'), 'users/ann'))); });
-test('photos stay sealed until the week opens', async () => {
+test('posts from before live posting stay sealed until their Sunday', async () => {
   const opens = soon(); await yes(setDoc(doc(as('ann'), 'crews/c/photos', ID('ann')), photo('ann', opens))); await yes(setDoc(doc(as('ann'), 'crews/c/done', ID('ann')), done('ann', opens)));
   await yes(getDoc(doc(as('ann'), 'crews/c/photos', ID('ann')))); await no(getDoc(doc(as('bob'), 'crews/c/photos', ID('ann'))));
   await no(getDocs(query(collection(as('bob'), 'crews/c/photos'), where('opens', '==', opens)))); await yes(getDocs(query(collection(as('bob'), 'crews/c/done'), where('opens', '==', opens))));
   await no(getDocs(collection(as('bob'), 'crews/c/photos')));
+});
+test('a live post reaches the crew right away, and rivals only once the week closes', async () => {
+  const opens = soon(), live = u => ({ ...photo(u, opens), live: true }), q = u => getDocs(query(collection(as(u), 'crews/c/photos'), where('opens', '==', opens), where('live', '==', true)));
+  await yes(setDoc(doc(as('ann'), 'crews/c/photos', ID('ann')), live('ann'))); await yes(getDoc(doc(as('bob'), 'crews/c/photos', ID('ann')))); await yes(q('bob'));
+  await no(q('zed')); await no(q('rae')); await no(getDoc(doc(as('rae'), 'crews/c/photos', ID('ann')))); await no(getDoc(doc(as('zed'), 'crews/c/photos', ID('ann'))));
+  await yes(updateDoc(doc(as('ann'), 'crews/c/photos', ID('ann')), { cap: 'fixed' })); await no(updateDoc(doc(as('bob'), 'crews/c/photos', ID('ann')), { cap: 'hacked' })); await no(setDoc(doc(as('ann'), 'crews/c/photos', ID('ann')), { ...live('ann'), live: 'yes' }));
+  const film = { uid: 'ann', date: '2026-12-28', opens, live: true, type: 'video/mp4', film: Bytes.fromUint8Array(new Uint8Array(2000)) }; await yes(setDoc(doc(as('ann'), 'crews/c/clips', ID('ann')), film)); await yes(getDoc(doc(as('bob'), 'crews/c/clips', ID('ann')))); await no(getDoc(doc(as('rae'), 'crews/c/clips', ID('ann'))));
 });
 test('after it opens the crew can see photos and strangers can’t', async () => {
   await admin(d => setDoc(doc(d, 'crews/c/photos', ID('ann')), photo('ann', past))); const q = u => query(collection(as(u), 'crews/c/photos'), where('opens', '==', past));

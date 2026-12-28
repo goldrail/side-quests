@@ -1,12 +1,12 @@
 // Google login, friends, crews and photos, saved in Firebase:
 //   users/<id>          your progress and settings, only you can see it
-//   people/<id>         your username, name, color, XP and streak
+//   people/<id>         your profile: username, name, color, bio, what you wear, XP and stats
 //   usernames/<name>    whose username that is
 //   links/<id>_<id>     two people who are friends, or one asked the other
 //   cards/<crew>        a crew's name and its rivals
 //   crews/<crew>        members, invite key and quest picks, with these inside it:
 //     done/<date>_<id>    that someone did a day's quest
-//     photos/<date>_<id>  the photo and caption, sealed until the week opens
+//     photos/<date>_<id>  the photo and caption. Your crew sees it right away, rivals once the week closes
 //     votes, likes, nudges
 // firebase/firestore.rules decides who can see what. Nothing in this file does.
 import config, { practice } from './firebase-config.js';
@@ -14,6 +14,7 @@ import { blank, at, changed, now } from './state.js';
 import { TZ, dayKey, monday, opensAt, weekNo, weekday } from './time.js';
 import { questFor } from './quests.js';
 import { xpOf, weekXp, streak } from './progress.js';
+import { calendar } from './looks.js';
 
 export const canLogin = !!config && !window.claude;
 export let S = blank();
@@ -52,7 +53,7 @@ const pair = (a, b) => (a < b ? [a, b] : [b, a]), linkTo = id => ref('links', pa
 const read = async (...p) => { const d = await fb.getDoc(ref(...p)); return d.exists() ? d.data() : null; };
 // Other people's browsers wrote this, so only keep the shapes we expect
 const num = (n, most) => Math.max(0, Math.min(most, Math.round(Number(n)) || 0));
-const clean = p => p && { username: String(p.username).slice(0, 15), name: String(p.name).slice(0, 24), color: num(p.color, 7), xp: num(p.xp, 1e7), streak: num(p.streak, 99999), last: String(p.last || ''), wk: String(p.wk || ''), wxp: num(p.wxp, 999) };
+const clean = p => p && { username: String(p.username).slice(0, 15), name: String(p.name).slice(0, 24), color: num(p.color, 7), xp: num(p.xp, 1e7), streak: num(p.streak, 99999), last: String(p.last || ''), wk: String(p.wk || ''), wxp: num(p.wxp, 999), bio: String(p.bio || '').slice(0, 100), banner: String(p.banner || ''), ring: String(p.ring || ''), title: String(p.title || ''), total: num(p.total, 1e5), best: num(p.best, 1e5), wins: num(p.wins, 1e4), cal: String(p.cal || '').replace(/[^012]/g, '').slice(0, 130), day: String(p.day || ''), since: String(p.since || '') };
 const stamp = ms => fb.Timestamp.fromMillis(ms);
 const secret = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 
@@ -68,7 +69,7 @@ export async function start() {
   const watch = (what, use) => new Promise((ok, no) => { let live = false; stops.push(fb.onSnapshot(what, d => { use(d); if (!live) { live = true; ok(); } changed(); }, e => { console.error(e); if (!live) no(e); })); });
   try {
     await Promise.all([
-      watch(ref('users', uid()), d => { const u = d.data() || {}; Object.assign(S.me, { days: u.days || {}, used: num(u.used, 9999), sea: u.sea || 'sun', place: String(u.place || ''), was: u.was || [] }); }),
+      watch(ref('users', uid()), d => { const u = d.data() || {}; Object.assign(S.me, { days: u.days || {}, used: num(u.used, 9999), sea: u.sea || 'tide', won: u.won || [], place: String(u.place || ''), was: u.was || [] }); }),
       watch(ref('people', uid()), d => { if (d.exists()) { const p = clean(d.data()); Object.assign(S.me, p); S.people[uid()] = p; } else S.me.username = ''; }),
       watch(fb.query(sub('crews'), fb.where('members', 'array-contains', uid())), d => {
         S.crews = d.docs.map(x => ({ id: x.id, ...x.data() })).sort((a, b) => a.made.localeCompare(b.made) || a.id.localeCompare(b.id));
@@ -84,28 +85,30 @@ export async function start() {
 // Friends' streaks and names can change while the app sits open
 export const refresh = () => { for (const id of asked.keys()) meet(id, true); for (const c of S.crews) known(c.id).then(k => k?.rivals.forEach(known)); };
 
-// Follows one crew's week. Photos, votes and likes only join in once it has opened
+// Follows one crew's week. Your crew's posts show up as they happen. Votes and rival crews join in once the week closes
 export function watch(cid, week) {
   const crew = S.crews.find(c => c.id === cid), tz = crew?.tz || S.cards[cid]?.tz; if (!tz || !S.me.username) return;
   const key = at(cid, week), opens = opensAt(week, tz), open = now() >= opens, had = watching.get(key);
   if (had?.open || (had && !open)) return;
-  const w = had || { stops: [] }; w.open = open; watching.set(key, w);
-  const on = (what, use) => w.stops.push(fb.onSnapshot(what, d => { use(d.docs); changed(); }, e => { console.error(e); if (w.open) { w.open = false; setTimeout(changed, 15000); } }));
+  const w = had || { stops: [] }; w.open = open; watching.set(key, w); w.live?.(); w.live = null;
+  const on = (what, use) => w.stops[w.stops.push(fb.onSnapshot(what, d => { use(d.docs); changed(); }, e => { console.error(e); if (w.open) { w.open = false; setTimeout(changed, 15000); } })) - 1];
   const when = fb.where('opens', '==', stamp(opens));
   if (!had && crew) {
     on(fb.query(sub('crews', cid, 'done'), when), l => { S.done[key] = l.map(d => { const x = d.data(); return { uid: x.uid, date: x.date, late: x.late, at: x.at.toMillis() }; }); });
     on(fb.query(sub('crews', cid, 'hypes'), fb.where('week', '==', week)), l => { S.hypes[key] = l.map(d => d.data()); });
     on(fb.query(sub('crews', cid, 'nudges'), fb.where('to', '==', uid()), fb.where('date', '==', dayKey(now(), tz))), l => { S.nudges = l.map(d => ({ id: d.id, cid, ...d.data() })); });
   }
-  if (!open) return;
-  on(fb.query(sub('crews', cid, 'photos'), when), l => {
+  if (!open && !crew) return;
+  // Posts from before this rule changed have no live mark, and stay locked until their Sunday like people were promised
+  const photos = on(fb.query(sub('crews', cid, 'photos'), when, ...(open ? [] : [fb.where('live', '==', true)])), l => {
     const old = Object.fromEntries((S.photos[key] || []).map(p => [p.id, p]));
-    S.photos[key] = l.map(d => { const x = d.data(); meet(x.uid); return old[d.id] || { id: d.id, cid, uid: x.uid, date: x.date, cap: String(x.cap), at: x.at.toMillis(), vid: x.vid === true, src: link(x.pic) }; });
+    S.photos[key] = l.map(d => { const x = d.data(); meet(x.uid); const was = old[d.id], at = x.at.toMillis(); return was && was.at === at && was.cap === x.cap ? was : { id: d.id, cid, uid: x.uid, date: x.date, cap: String(x.cap), at, vid: x.vid === true, src: was && was.at === at ? was.src : link(x.pic) }; });
   });
+  if (!open) w.live = photos;
   if (!crew) return;
   const same = fb.where('week', '==', week);
-  on(fb.query(sub('crews', cid, 'votes'), same), l => { S.votes[key] = l.map(d => d.data()); });
-  on(fb.query(sub('crews', cid, 'likes'), same), l => { S.likes[key] = l.map(d => d.data()); });
+  if (!had) on(fb.query(sub('crews', cid, 'likes'), same), l => { S.likes[key] = l.map(d => d.data()); });
+  if (open) on(fb.query(sub('crews', cid, 'votes'), same), l => { S.votes[key] = l.map(d => d.data()); });
 }
 const link = b => URL.createObjectURL(new Blob([b.toUint8Array()], { type: 'image/jpeg' }));
 function forget(cid) { for (const [k, w] of watching) if (k.startsWith(cid + '/')) { w.stops.forEach(f => f()); watching.delete(k); for (const l of ['done', 'photos', 'votes', 'likes', 'hypes']) delete S[l][k]; } }
@@ -115,10 +118,13 @@ export const whoIs = async name => (await read('usernames', name))?.uid || null;
 export async function saveProfile({ name, username, color }) {
   const b = fb.writeBatch(db), old = S.me.username;
   if (username !== old) { if (old) b.delete(ref('usernames', old)); b.set(ref('usernames', username), { uid: uid() }); }
-  b.set(ref('people', uid()), { username, name, color, ...score(S.me.days) });
+  b.set(ref('people', uid()), { username, name, color, ...score(S.me.days) }, { merge: true });
   await b.commit(); S.stage = 'ready'; changed();
 }
-const score = days => { const s = streak(days, dayKey(now(), TZ)); const wk = monday(dayKey(now(), TZ)); return { xp: xpOf(days, uid()), streak: s.count, last: Object.keys(days).sort().pop() || '', wk, wxp: weekXp(days, uid(), wk) }; };
+const score = days => { const s = streak(days, dayKey(now(), TZ)); const wk = monday(dayKey(now(), TZ)); return { xp: xpOf(days, uid()), streak: s.count, last: Object.keys(days).sort().pop() || '', wk, wxp: weekXp(days, uid(), wk), total: s.total, best: s.best, wins: (S.me.won || []).length, cal: calendar(days, dayKey(now(), TZ)), day: dayKey(now(), TZ), since: Object.keys(days).sort()[0] || '' }; };
+export const wear = o => fb.updateDoc(ref('people', uid()), o);
+// Counts a week you won, once it's over
+export async function won(key) { const b = fb.writeBatch(db), k = key.replace('/', '_'); if (S.me.won.includes(k)) return; b.set(ref('users', uid()), { won: fb.arrayUnion(k) }, { merge: true }); b.update(ref('people', uid()), { wins: S.me.won.length + 1 }); await b.commit(); }
 export const setSea = sea => fb.setDoc(ref('users', uid()), { sea }, { merge: true });
 // Only you can read this. It just picks better hints
 export const setPlace = place => fb.setDoc(ref('users', uid()), { place }, { merge: true });
@@ -163,25 +169,27 @@ export async function pick(cid, date, id) { const b = fb.writeBatch(db); b.updat
 // ---- quests ----
 // Goes to every crew of yours that has this same quest that day
 const sameQuest = (cid, date) => { const w = weekNo(monday(date)), d = weekday(date), q = c => questFor(w, d, c.picks[date]).id, mine = q(mineCrew(cid)); return S.crews.filter(c => q(c) === mine && opensAt(monday(date), c.tz) > now() + 5000); };
-export async function seal({ cid, date, blob, cap, late, clip }) {
+export async function post({ cid, date, blob, cap, late, clip }) {
   const bytes = async b => fb.Bytes.fromUint8Array(new Uint8Array(await b.arrayBuffer())), pic = await bytes(blob), film = clip && await bytes(clip), id = `${date}_${uid()}`, b = fb.writeBatch(db), when = stamp(now());
   for (const c of sameQuest(cid, date)) {
     const opens = stamp(opensAt(monday(date), c.tz));
     b.set(ref('crews', c.id, 'done', id), { uid: uid(), date, opens, late, at: when });
-    b.set(ref('crews', c.id, 'photos', id), { uid: uid(), date, opens, at: when, cap, pic, ...(film ? { vid: true } : {}) });
-    if (film) b.set(ref('crews', c.id, 'clips', id), { uid: uid(), date, opens, type: clip.type, film }); else b.delete(ref('crews', c.id, 'clips', id));
+    b.set(ref('crews', c.id, 'photos', id), { uid: uid(), date, opens, at: when, cap, pic, live: true, ...(film ? { vid: true } : {}) });
+    if (film) b.set(ref('crews', c.id, 'clips', id), { uid: uid(), date, opens, live: true, type: clip.type, film }); else b.delete(ref('crews', c.id, 'clips', id));
   }
   const worth = S.me.days[date] === 1 ? 1 : late ? .5 : 1, days = { ...S.me.days, [date]: worth };
   b.set(ref('users', uid()), { days: { [date]: worth } }, { merge: true });
   b.update(ref('people', uid()), score(days));
   await b.commit();
 }
-export async function unseal(cid, date) {
+export async function unpost(cid, date) {
   const id = `${date}_${uid()}`, b = fb.writeBatch(db), days = { ...S.me.days }; delete days[date];
   for (const c of sameQuest(cid, date)) { b.delete(ref('crews', c.id, 'done', id)); b.delete(ref('crews', c.id, 'photos', id)); b.delete(ref('crews', c.id, 'clips', id)); }
   b.set(ref('users', uid()), { days: { [date]: fb.deleteField() } }, { merge: true }); b.update(ref('people', uid()), score(days));
   await b.commit();
 }
+// Fixes the words on something you posted this week
+export async function recap(cid, date, cap) { const b = fb.writeBatch(db), id = `${date}_${uid()}`; for (const c of sameQuest(cid, date)) if (await read('crews', c.id, 'photos', id).catch(() => null)) b.update(ref('crews', c.id, 'photos', id), { cap }); await b.commit(); }
 export async function mine(cid, date) { const x = await read('crews', cid, 'photos', `${date}_${uid()}`); return x && { id: `${date}_${uid()}`, cid, uid: uid(), date, vid: x.vid === true, cap: String(x.cap), at: x.at.toMillis(), src: link(x.pic) }; }
 export const removePhoto = async (cid, p) => { const b = fb.writeBatch(db); b.delete(ref('crews', cid, 'photos', p.id)); b.delete(ref('crews', cid, 'done', p.id)); b.delete(ref('crews', cid, 'clips', p.id)); await b.commit(); };
 export const nudge = (cid, to, date) => fb.setDoc(ref('crews', cid, 'nudges', `${date}_${to}_${uid()}`), { from: uid(), to, date });

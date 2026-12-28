@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>Side quests</title>
-<meta name="claude:search" content="A phone and desktop app where a friend group gets one silly real life quest a day and proves it with a photo. Photos stay sealed until Sunday, then a toy-like 3D island on a bright yellow sea fills with color and everyone swipes through each other's takes and votes on which went harder. It has friends, crews, rival crews, streaks and levels. Similar to BeReal and Beli.">
-<meta name="description" content="One dumb real life quest a day with your friends. Nobody sees anyone's photo until Sunday at 8.">
+<meta name="claude:search" content="A phone and desktop app where a friend group gets one silly real life quest a day and proves it with a photo. Posts go up right away after a story-style editor with text, stickers, drawing and filters. A quiet 3D island grows through the week, and on Sunday everyone votes on who went harder. It has profiles with banners, stats, friends, crews, streaks and levels. Similar to BeReal and Beli.">
+<meta name="description" content="One dumb real life quest a day with your friends. Post it, see everyone's version, and vote on Sunday.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffcf1f">
+<meta name="theme-color" content="#c9d8d9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main id="phone" class="out" data-sea="sun">
+<main id="phone" class="out" data-sea="tide">
   <div id="stage"><canvas id="world" aria-label="Your crew’s 3D island. The day buttons open the same things."></canvas><div id="who"></div>
     <button type="button" id="prev" class="icon" data-a="prev" aria-label="Previous island" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="nxt" class="icon" data-a="nxt" aria-label="Next island" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     <div id="drop" role="status" hidden><h2 id="droph"></h2><p id="dropq"></p></div></div>
@@ -30,7 +30,7 @@
 <dialog id="pop"></dialog>
 <div id="toast" role="status" popover="manual"></div>
 <script src="lib/three.min.js"></script>
-<script>document.querySelector('nav').innerHTML=[['island','Island','<path d="M3 18c3-4 6-5 9-5s6 1 9 5M12 13V6m0 0c-2-2-4-2-6 0m6 0c2-2 4-2 6 0"/>'],['feed','Feed','<path d="M13 3L5 13.500h6L10 21l9-11h-6.500z"/>'],['crew','Crew','<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 5a3.4 3.4 0 0 1 0 6.5M18 14.5c2.4 .8 3.500 2.800 3.500 5.500"/>'],['friends','Friends','<path d="M12 20S3.500 15 3.500 9A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8.500 2c0 6-8.500 11-8.500 11z"/>'],['you','You','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/>']].map(([k,t,p])=>`<button type="button" id="t-${k}" data-a="tab" data-k="${k}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${t}${k==='friends'?'<span id="n-friends"></span>':''}</button>`).join('')</script>
+<script>document.querySelector('nav').innerHTML=[['island','Today','<path d="M3 18c3-4 6-5 9-5s6 1 9 5M12 13V6m0 0c-2-2-4-2-6 0m6 0c2-2 4-2 6 0"/>'],['feed','Feed','<path d="M13 3L5 13.500h6L10 21l9-11h-6.500z"/>'],['crew','Crew','<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 5a3.4 3.4 0 0 1 0 6.5M18 14.5c2.4 .8 3.500 2.800 3.500 5.500"/>'],['friends','Friends','<path d="M12 20S3.500 15 3.500 9A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8.500 2c0 6-8.500 11-8.500 11z"/>'],['you','You','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/>']].map(([k,t,p])=>`<button type="button" id="t-${k}" data-a="tab" data-k="${k}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${t}${k==='friends'||k==='feed'?`<span id="n-${k}"></span>`:''}</button>`).join('')</script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

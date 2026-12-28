@@ -28,15 +28,18 @@ service cloud.firestore {
         && (!existsAfter(/databases/$(db)/documents/people/$(me())) || getAfter(/databases/$(db)/documents/people/$(me())).data.username != name);
     }
 
-    // The bit friends and crews see. You can look someone up, but nobody can list everyone
+    function short(k, most) { return next().get(k, '') is string && next().get(k, '').size() <= most; }
+    // Your profile, which friends and crews see. You can look someone up, but nobody can list everyone
     match /people/{uid} {
       allow get: if loggedIn();
       allow create, update: if loggedIn() && me() == uid
-        && next().keys().hasAll(['username', 'name', 'color']) && next().keys().hasOnly(['username', 'name', 'color', 'xp', 'streak', 'last', 'wk', 'wxp'])
+        && next().keys().hasAll(['username', 'name', 'color']) && next().keys().hasOnly(['username', 'name', 'color', 'xp', 'streak', 'last', 'wk', 'wxp', 'bio', 'banner', 'ring', 'title', 'total', 'best', 'wins', 'cal', 'day', 'since'])
         && next().name is string && next().name.size() > 0 && next().name.size() <= 24
         && next().color is int && next().color >= 0 && next().color < 8
         && next().get('xp', 0) is int && next().get('streak', 0) is int && next().get('last', '') is string && next().get('last', '').size() <= 10
         && next().get('wk', '') is string && next().get('wk', '').size() <= 10 && next().get('wxp', 0) is int
+        && short('bio', 100) && short('banner', 12) && short('ring', 12) && short('title', 12) && short('day', 10) && short('since', 10) && short('cal', 130)
+        && next().get('total', 0) is int && next().get('best', 0) is int && next().get('wins', 0) is int
         && getAfter(/databases/$(db)/documents/usernames/$(next().username)).data.uid == me()
         && (resource == null || resource.data.username == next().username || !existsAfter(/databases/$(db)/documents/usernames/$(resource.data.username)));
       allow delete: if loggedIn() && me() == uid && !existsAfter(/databases/$(db)/documents/usernames/$(resource.data.username));
@@ -94,8 +97,8 @@ service cloud.firestore {
 
       function mine() { return loggedIn() && resource.data.uid == me(); }
       function opened() { return resource.data.opens <= request.time; }
-      // Only while the week is still sealed, and for at most one week ahead
-      function sealing(id) {
+      // Only while the week is still going, and for at most one week ahead
+      function posting(id) {
         return inCrew(cid) && next().uid == me() && next().date is string && id == next().date + '_' + me()
           && next().opens is timestamp && next().opens > request.time && next().opens < request.time + duration.value(8, 'd');
       }
@@ -103,25 +106,26 @@ service cloud.firestore {
       // Everyone in the crew can see THAT you did it
       match /done/{id} {
         allow read: if inCrew(cid);
-        allow create, update: if sealing(id) && next().keys().hasOnly(['uid', 'date', 'opens', 'late', 'at']) && next().late is bool && next().at is timestamp
+        allow create, update: if posting(id) && next().keys().hasOnly(['uid', 'date', 'opens', 'late', 'at']) && next().late is bool && next().at is timestamp
           && (resource == null || !opened());
         allow delete: if loggedIn() && (resource == null || mine());
       }
-      // but not WHAT you did until it opens
+      // and, once you post it, WHAT you did. Rival crews wait until the week closes.
+      // live is missing on posts from before this rule, and those still wait for their Sunday
       match /photos/{id} {
-        allow read: if mine() || (loggedIn() && opened() && (inCrew(cid) || inRival(cid)));
-        allow create, update: if sealing(id) && next().keys().hasOnly(['uid', 'date', 'opens', 'at', 'cap', 'pic', 'vid']) && next().get('vid', false) is bool
-          && next().cap is string && next().cap.size() <= 80 && next().at is timestamp && next().pic is bytes && next().pic.size() <= 600000 && (resource == null || !opened());
+        allow read: if mine() || (inCrew(cid) && (opened() || resource.data.live == true)) || (loggedIn() && opened() && inRival(cid));
+        allow create, update: if posting(id) && next().keys().hasOnly(['uid', 'date', 'opens', 'at', 'cap', 'pic', 'vid', 'live']) && next().get('vid', false) is bool && next().get('live', true) == true
+          && next().cap is string && next().cap.size() <= 150 && next().at is timestamp && next().pic is bytes && next().pic.size() <= 600000 && (resource == null || !opened());
         allow delete: if loggedIn() && (resource == null || mine());
       }
       // The moving part of a photo that's a clip. Same rules as photos
       match /clips/{id} {
-        allow read: if mine() || (loggedIn() && opened() && (inCrew(cid) || inRival(cid)));
-        allow create, update: if sealing(id) && next().keys().hasOnly(['uid', 'date', 'opens', 'type', 'film'])
+        allow read: if mine() || (inCrew(cid) && (opened() || resource.data.live == true)) || (loggedIn() && opened() && inRival(cid));
+        allow create, update: if posting(id) && next().keys().hasOnly(['uid', 'date', 'opens', 'type', 'film', 'live']) && next().get('live', true) == true
           && next().type in ['video/mp4', 'video/webm'] && next().film is bytes && next().film.size() <= 950000 && (resource == null || !opened());
         allow delete: if loggedIn() && (resource == null || mine());
       }
-      // A cheer for finishing, from before anyone can see the photo
+      // A cheer for finishing, for when there's no photo to see
       match /hypes/{id} {
         allow read: if inCrew(cid);
         allow create: if inCrew(cid) && next().uid == me() && id == next().done + '_' + me() && next().keys().hasOnly(['uid', 'week', 'done']);

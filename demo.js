@@ -2,8 +2,10 @@
 // It's always Sunday afternoon here, until you skip to 8 PM.
 import { blank, at, changed, now, SKEW } from './state.js';
 import { TZ, dayKey, addDays, monday, instant, opensAt } from './time.js';
+import { calendar } from './looks.js';
+import { streak } from './progress.js';
 
-const KEY = 'side-quests-demo-2', CID = 'basement';
+const KEY = 'side-quests-demo-3', CID = 'basement';
 const PEOPLE = { me: ['You', 'you', 0], nia: ['Nia', 'nia_b', 1, 640, 9], kai: ['Kai', 'kaiwashere', 2, 600, 6], theo: ['Theo', 'theo', 3, 480, 0], juno: ['Juno', 'junebug', 4, 560, 3], priya: ['Priya', 'priya_k', 5, 720, 12], marco: ['Marco', 'marcopolo', 6, 440, 2], lena: ['Lena', 'lena', 7, 520, 4], dev: ['Dev', 'devdevdev', 1, 480, 5], sol: ['Sol', 'soleil', 3, 800, 21], maya: ['Maya', 'maya', 5, 200, 2] };
 // person, drawing, caption, hour, minute
 const WEEK = [
@@ -17,31 +19,34 @@ const WEEK = [
 ];
 const RIVALS = { dorm4b: ['Dorm 4B', [['priya', 4, 'Rent is due'], ['lena', 4, 'Three potatoes, one dream'], ['priya', 4, 'Delivered itself'], ['dev', 4, 'Gourd to go'], ['lena', 4, 'Six floors, two slices'], ['dev', 4, 'That’s a dog. Look again'], ['priya', 4, 'Album of the year']]], leftshoe: ['Left Shoe Club', [['marco', 5, 'Runs a tight ship'], ['marco', 5, 'Structural cereal'], ['sol', 5, 'He knows what he did'], ['marco', 5, 'He would not give it back'], ['sol', 5, 'Missed three buses for this'], ['marco', 5, 'They’re loading'], ['sol', 5, 'My own star, finally']]] };
 
+// bio, banner, ring, title, quests, best streak, weeks won
+const WEAR = { nia: ['nurse, cat person, menace', 'koi', 'petal', 'seven', 34, 16, 2], kai: ['will do it for the bit', 'night', 'dash', 'ten', 21, 9, 1], theo: ['', 'plain', 'none', '', 12, 4, 0], juno: ['ask me about the cactus', 'hills', 'laurel', 'won', 18, 8, 3], priya: ['rent is due', 'storm', 'flame', 'two', 41, 22, 4], marco: ['captain of nothing', 'waves', 'band', 'three', 14, 7, 0], lena: ['', 'topo', 'dash', '', 19, 8, 1], dev: ['gourd to go', 'tiles', 'band', 'first', 9, 5, 0], sol: ['21 days and counting', 'stage', 'crown', 'two', 62, 21, 6], maya: ['new here', 'plain', 'band', 'first', 5, 2, 0] };
 export let S = blank();
 const mon = monday(dayKey(Date.now(), TZ)), day = i => addDays(mon, i), K = at(CID, mon);
 let D; // what you've changed in the demo
-const fresh = () => ({ mon, skipped: false, extra: {}, gone: [], links: { nia: 'friends', kai: 'friends', priya: 'friends', maya: 'asked' }, votes: [], likes: [], hypes: [], place: '', picks: {}, used: 3, sea: 'sun', profile: null, invited: [], name: 'The Basement', out: [], kept: null });
+const fresh = () => ({ mon, skipped: false, extra: {}, gone: [], links: { nia: 'friends', kai: 'friends', priya: 'friends', maya: 'asked' }, votes: [], likes: [], hypes: [], place: '', wear: {}, picks: {}, used: 3, sea: 'tide', profile: null, invited: [], name: 'The Basement', out: [], kept: null });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch {} build(); };
 const photo = (cid, q, [who, v, cap, h = 15, m = 0]) => ({ id: `${day(q)}_${who}`, cid, uid: who, date: day(q), cap, at: instant(day(q), h, TZ) + m * 6e4, art: [q, v] });
 
+function worn(k, run) { if (k === 'me') return {}; const [bio, banner, ring, title, total, best, wins] = WEAR[k], cal = Array.from({ length: 126 }, (_, i) => (i >= 126 - run ? '1' : i < 126 - total * 1.7 ? '0' : (i * 7 + k.length * 3) % 5 < 3 ? '1' : (i * 3) % 7 === 0 ? '2' : '0')).join(''); return { bio, banner, ring, title, total, best, wins, cal, day: day(6), since: day(-Math.min(119, Math.round(total * 1.7))) }; }
 function build() {
   const { profile } = D, clock = D.skipped ? opensAt(mon, TZ) + 1000 : instant(day(6), 14, TZ) + 26 * 6e4;
   SKEW.ms = clock - Date.now(); S.kind = 'demo'; S.stage = 'ready';
-  S.people = Object.fromEntries(Object.entries(PEOPLE).map(([k, [name, username, color, xp = 0, streak = 0]]) => [k, { name, username, color, xp, streak, last: day(streak ? 6 : 3), wk: mon, wxp: Math.min(290, 90 + streak * 25) }]));
+  S.people = Object.fromEntries(Object.entries(PEOPLE).map(([k, [name, username, color, xp = 0, streak = 0]]) => [k, { name, username, color, xp, streak, last: day(streak ? 6 : 3), wk: mon, wxp: Math.min(290, 90 + streak * 25), ...worn(k, streak) }]));
   // eight older days, then this week
-  const days = Object.fromEntries([-9, -8, -7, -6, -5, -4, -2, -1].map(i => [day(i), 1]));
+  const days = Object.fromEntries([-31, -30, -28, -24, -23, -22, -20, -17, -16, -9, -8, -7, -6, -5, -4, -2, -1].map(i => [day(i), 1]));
   const all = WEEK.flatMap((l, q) => l.map(x => photo(CID, q, x))).filter(p => !D.gone.includes(p.id)).concat(Object.values(D.extra));
   for (const p of all) if (p.uid === 'me') days[p.date] = p.late ? .5 : 1;
-  S.me = { uid: 'me', name: 'You', username: 'you', color: 0, ...profile, days, used: D.used, sea: D.sea, place: D.place || '' }; Object.assign(S.people.me, profile);
+  S.me = { uid: 'me', name: 'You', username: 'you', color: 0, ...profile, days, used: D.used, sea: D.sea, place: D.place || '', won: ['demo'] }; { const s = streak(days, day(6)); Object.assign(S.people.me, profile, { banner: 'hills', ring: 'laurel', title: 'three', bio: 'here for the quests' }, D.wear, { total: s.total, best: s.best, wins: 1, cal: calendar(days, day(6)), day: day(6), since: day(-31) }); }
   S.crews = D.kept === 'left' ? [] : [{ id: CID, name: D.name, owner: 'me', members: ['me', 'nia', 'kai', 'theo', 'juno'].filter(m => !D.out.includes(m)), invited: D.invited, key: 'demo', picks: { ...Object.fromEntries(WEEK.map((_, q) => [day(q), `${q}-0`])), ...D.picks }, tz: TZ, made: mon }];
   S.links = Object.entries(D.links).map(([uid, s]) => ({ uid, status: s === 'sent' ? 'asked' : s, mine: s === 'sent' || s === 'blocked' }));
   S.cards = { [CID]: { name: D.name, tz: TZ, rivals: Object.keys(RIVALS) }, ...Object.fromEntries(Object.entries(RIVALS).map(([k, [name]]) => [k, { name, tz: TZ, rivals: [CID] }])) };
-  S.done = { [K]: all.map(p => ({ uid: p.uid, date: p.date, late: !!p.late, at: p.at })) }; S.photos = {};
-  if (D.skipped) { S.photos[K] = all; for (const [k, [, l]] of Object.entries(RIVALS)) S.photos[at(k, mon)] = l.map((x, q) => photo(k, q, x)); }
+  S.done = { [K]: all.map(p => ({ uid: p.uid, date: p.date, late: !!p.late, at: p.at })) }; S.photos = { [K]: all };
+  if (D.skipped) { for (const [k, [, l]] of Object.entries(RIVALS)) S.photos[at(k, mon)] = l.map((x, q) => photo(k, q, x)); }
   const id = (q, who) => `${day(q)}_${who}`;
   S.votes = { [K]: D.votes.length ? [{ uid: 'me', week: mon, wins: D.votes }, { uid: 'nia', week: mon, wins: [id(3, 'juno'), id(3, 'juno'), id(5, 'kai'), id(3, 'juno')] }, { uid: 'juno', week: mon, wins: [id(4, 'theo'), id(4, 'theo'), id(1, 'nia'), id(4, 'theo')] }] : [] };
-  S.likes = { [K]: D.likes.map(p => ({ uid: 'me', photo: p })).concat([['nia', id(0, 'kai')], ['theo', id(0, 'kai')], ['kai', id(3, 'juno')], ['juno', id(4, 'theo')], ['nia', id(4, 'theo')]].map(([uid, photo]) => ({ uid, photo }))) };
-  S.hypes = { [K]: (D.hypes || []).map(done => ({ uid: 'me', done })).concat([['nia', id(5, 'me')], ['juno', id(5, 'me')], ['kai', id(6, 'nia')]].map(([uid, done]) => ({ uid, done }))) };
+  S.likes = { [K]: D.likes.map(p => ({ uid: 'me', photo: p })).concat([['nia', id(0, 'kai')], ['theo', id(0, 'kai')], ['kai', id(3, 'juno')], ['juno', id(4, 'theo')], ['nia', id(4, 'theo')], ['nia', id(5, 'me')], ['juno', id(5, 'me')], ['kai', id(6, 'nia')], ['theo', id(6, 'kai')], ['nia', id(6, 'kai')], ['juno', id(2, 'nia')]].map(([uid, photo]) => ({ uid, photo }))) };
+  S.hypes = { [K]: (D.hypes || []).map(done => ({ uid: 'me', done })).concat([].map(([uid, done]) => ({ uid, done }))) };
   S.nudges = D.skipped || Object.values(D.extra).some(p => p.date === day(6)) ? [] : [{ id: 'n', cid: CID, from: 'nia', to: 'me', date: day(6) }];
   changed();
 }
@@ -52,6 +57,9 @@ export function skip() { D.skipped = true; save(); }
 export const whoIs = async n => Object.keys(PEOPLE).find(k => PEOPLE[k][1] === n) || null;
 export const whyNot = () => 'That didn’t work. Try again.';
 export async function saveProfile(p) { D.profile = p; save(); }
+export async function wear(o) { D.wear = { ...D.wear, ...o }; save(); }
+export const won = async () => {};
+export async function recap(cid, date, cap) { const id = `${date}_me`, p = await mine(cid, date); D.gone = D.gone.concat(id); D.extra[id] = { ...p, cap }; save(); }
 export async function setSea(k) { D.sea = k; save(); }
 export async function setPlace(k) { D.place = k; save(); }
 const link = async (id, s) => { if (s) D.links[id] = s; else delete D.links[id]; save(); };
@@ -65,10 +73,10 @@ export async function leave() { D.kept = 'left'; save(); }
 export const addRival = async (c, o) => S.cards[o], dropRival = async () => {};
 export async function pick(cid, date, id) { D.picks[date] = id; D.used++; save(); }
 const toUrl = blob => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); });
-export async function seal({ cid, date, blob, cap, late, clip: film }) { const id = `${date}_me`; D.gone = D.gone.concat(id); D.extra[id] = { id, cid, uid: 'me', date, cap, late, at: now(), ...(film ? { vid: true, film: await toUrl(film) } : {}), ...(blob ? { src: await toUrl(blob) } : { art: [6, 0] }) }; save(); }
-export async function unseal(cid, date) { const id = `${date}_me`; delete D.extra[id]; D.gone.push(id); save(); }
+export async function post({ cid, date, blob, cap, late, clip: film }) { const id = `${date}_me`; D.gone = D.gone.concat(id); D.extra[id] = { id, cid, uid: 'me', date, cap, late, at: now(), ...(film ? { vid: true, film: await toUrl(film) } : {}), ...(blob ? { src: await toUrl(blob) } : { art: [6, 0] }) }; save(); }
+export async function unpost(cid, date) { const id = `${date}_me`; delete D.extra[id]; D.gone.push(id); save(); }
 export async function mine(cid, date) { const id = `${date}_me`, q = WEEK.findIndex((_, i) => day(i) === date), x = WEEK[q]?.find(p => p[0] === 'me'); return D.extra[id] || (x && photo(cid, q, x)); }
-export const removePhoto = (cid, p) => unseal(cid, p.date);
+export const removePhoto = (cid, p) => unpost(cid, p.date);
 export const nudge = async () => {}, clearNudge = async () => {};
 export async function vote(cid, week, wins) { D.votes = wins; save(); }
 export async function like(cid, week, p, on) { D.likes = on ? D.likes.concat(p) : D.likes.filter(x => x !== p); save(); }

@@ -40,4 +40,4 @@ const BADGES = [
 ];
 export function badges(days, uid, today) { const s = streak(days, today); return BADGES.map(([key, mark, name, how, test]) => ({ key, mark, name, how, got: test(s, days || {}, uid) })); }
 // [quests done in total, key, name]
-export const SEAS = [[0, 'sun', 'Sunny'], [3, 'lagoon', 'Lagoon'], [7, 'gum', 'Bubblegum'], [12, 'mint', 'Mint'], [20, 'clay', 'Clay'], [35, 'ice', 'Ice'], [60, 'lilac', 'Lilac'], [100, 'gold', 'Pure gold']];
+export const SEAS = [[0, 'tide', 'Tide'], [0, 'sun', 'Sand'], [3, 'lagoon', 'Lagoon'], [7, 'gum', 'Rose'], [12, 'mint', 'Sage'], [20, 'clay', 'Clay'], [35, 'ice', 'Ice'], [60, 'lilac', 'Lilac'], [100, 'gold', 'Midnight']];

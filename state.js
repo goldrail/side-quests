@@ -1,7 +1,7 @@
 // What's on screen. demo.js and cloud.js both fill this in, and app.js draws it.
 export const blank = () => ({
   kind: '', stage: 'loading',            // stage: loading, name (needs a username), ready or broken
-  me: { uid: '', name: '', username: '', color: 0, days: {}, used: 0, sea: 'sun', place: '' },
+  me: { uid: '', name: '', username: '', color: 0, days: {}, used: 0, sea: 'tide', place: '', won: [] },
   people: {}, crews: [], invites: [], links: [], cards: {},
   done: {}, photos: {}, votes: {}, likes: {}, hypes: {}, nudges: []   // done to hypes are keyed by "crew/week"
 });
