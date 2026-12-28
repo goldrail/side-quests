@@ -6,14 +6,14 @@ This is the clickable prototype. The friends, crews and pictures are made up, an
 
 ## Run it
 
-Open `index.html` in a browser. There is no build step. It needs internet the first time for three.js and the fonts.
+Open `index.html` in a browser. There is no build step. Only the fonts need internet.
 
 ## Files
 
 | File | What it does |
 | --- | --- |
 | `app.js` | The quests, sample week, screens, vote and saved state |
-| `island.js` | The 3D island (three.js r128) |
+| `island.js` | The 3D island (uses `three.min.js`, r128) |
 | `shots.js` | Illustrated stand-ins for friends' photos |
 | `style.css` | The look |
 
