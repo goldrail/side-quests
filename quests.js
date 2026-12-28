@@ -108,5 +108,8 @@ const LIST = [
 export const PER_DAY = LIST[0].length;
 export const quest = id => { const [d, n] = String(id).split('-').map(Number), ok = LIST[d]?.[n], [text, tip, easy, near = {}] = ok || LIST[0][0]; return { id: ok ? `${d}-${n}` : '0-0', text, tip, easy, near }; };
 // Every crew gets the same quest on the same date, unless somebody spent a pick on that day
-export const questFor = (weekNo, day, pick) => quest(/^[0-6]-\d{1,2}$/.test(pick) && +pick[0] === day ? pick : `${day}-${((weekNo % PER_DAY) + PER_DAY) % PER_DAY}`);
+// A pick that starts with ~ is one somebody wrote themselves
+export const OWN = 80;
+const own = pick => { const text = pick.slice(1, 1 + OWN).trim(); return { id: '~' + text, text, tip: 'Somebody in your crew wrote this one.', easy: 'Do whatever version of it you can from where you are.', near: {} }; };
+export const questFor = (weekNo, day, pick) => String(pick || '').startsWith('~') && String(pick).slice(1).trim() ? own(String(pick)) : quest(/^[0-6]-\d{1,2}$/.test(pick) && +pick[0] === day ? pick : `${day}-${((weekNo % PER_DAY) + PER_DAY) % PER_DAY}`);
 export const choices = (weekNo, day) => [3, 6, 10].map(k => quest(`${day}-${(((weekNo + k) % PER_DAY) + PER_DAY) % PER_DAY}`));

@@ -50,7 +50,7 @@ service cloud.firestore {
       allow read: if loggedIn() && me() in resource.data.members;
       allow create: if loggedIn() && next().keys().hasOnly(['members', 'from', 'status'])
         && next().members is list && next().members.size() == 2 && me() in next().members && next().members[0] < next().members[1]
-        && id == next().members[0] + '_' + next().members[1] && next().from == me() && next().status == 'asked'
+        && id == next().members[0] + '_' + next().members[1] && next().from == me() && next().status in ['asked', 'blocked']
         && exists(/databases/$(db)/documents/people/$(next().members[0])) && exists(/databases/$(db)/documents/people/$(next().members[1]));
       allow update: if loggedIn() && me() in resource.data.members && resource.data.status != 'blocked' && changed().hasOnly(['status', 'from'])
         && ((resource.data.status == 'asked' && resource.data.from != me() && next().status == 'friends' && next().from == resource.data.from)
@@ -65,6 +65,81 @@ service cloud.firestore {
         && next().keys().hasOnly(['name', 'tz', 'rivals']) && next().name is string && next().name.size() > 0 && next().name.size() <= 24
         && next().tz is string && next().tz.size() <= 40 && next().rivals is list && next().rivals.size() <= 3 && !(cid in next().rivals);
       allow delete: if inCrew(cid);
+    }
+
+    // ---- campuses ----
+    // Proof that a school's Google account belongs to one Side quests account. It's written while logged in as
+    // the school account. The id is a scrambled account number, and the email address is never saved
+    match /schoolkeys/{key} {
+      function school() {
+        let d = request.auth.token.email.lower().split('@')[1].split('[.]'); let n = d.size(); let two = d[n - 2] + '.' + d[n - 1];
+        return n > 2 && two.matches('^(ac|edu)[.][a-z][a-z]$') ? d[n - 3] + '.' + two : two;
+      }
+      allow get: if loggedIn() && resource.data.who == me();
+      allow create, update: if loggedIn() && request.auth.token.email_verified == true && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && key == hashing.sha256(request.auth.token.firebase.identities['google.com'][0]).toHexString().lower()
+        && next().keys().hasOnly(['campus', 'who']) && next().who is string && next().who.size() <= 128
+        && next().campus == school() && next().campus.matches('^[a-z0-9-]+[.](edu|(ac|edu)[.][a-z][a-z])$');
+      allow delete: if loggedIn() && resource.data.who == me();
+    }
+    // Which campus you're in. It only works while a school account points at you
+    match /passes/{uid} {
+      allow get: if loggedIn() && me() == uid;
+      allow create, update: if loggedIn() && me() == uid && next().keys().hasOnly(['campus', 'key']) && next().key is string
+        && get(/databases/$(db)/documents/schoolkeys/$(next().key)).data == { 'campus': next().campus, 'who': me() };
+      allow delete: if loggedIn() && me() == uid;
+    }
+    match /campuses/{school} {
+      function at(what, id) { return /databases/$(db)/documents/campuses/$(school)/$(what)/$(id); }
+      function student() {
+        let p = get(/databases/$(db)/documents/passes/$(me())).data;
+        return loggedIn() && p.campus == school && get(/databases/$(db)/documents/schoolkeys/$(p.key)).data.who == me();
+      }
+      function own() { return loggedIn() && resource.data.uid == me(); }
+
+      // The leaderboard. rank is the week's number times 10000, plus that week's XP
+      match /people/{uid} {
+        allow read: if student();
+        allow create, update: if student() && uid == me() && next().keys().hasOnly(['uid', 'rank']) && next().uid == me() && next().rank is int && next().rank >= 0 && next().rank % 10000 <= 1000 && next().rank < 100000000;
+        allow delete: if loggedIn() && me() == uid;
+      }
+      // Posts people chose to share with their campus
+      match /posts/{id} {
+        function good() {
+          let d = next().date.split('-'); let day = timestamp.date(int(d[0]), int(d[1]), int(d[2]));
+          return next().keys().hasOnly(['uid', 'date', 'at', 'cap', 'quest', 'pic', 'fires', 'flags']) && next().uid == me() && next().at == request.time
+            && next().date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && id == next().date + '_' + me() && day > request.time - duration.value(9, 'd') && day < request.time + duration.value(2, 'd')
+            && next().cap is string && next().cap.size() <= 150 && next().quest is string && next().quest.size() <= 160 && next().pic is bytes && next().pic.size() <= 130000;
+        }
+        // Three reports take a post down
+        function reported() { return !exists(at('reports', id + '_' + me())) && existsAfter(at('reports', id + '_' + me())); }
+        function liked() { return exists(at('fires', id + '_' + me())); }
+        function likes() { return existsAfter(at('fires', id + '_' + me())); }
+        allow read: if student();
+        allow create: if student() && good() && next().fires == 0 && next().flags == 0 && !exists(at('hidden', id));
+        allow update: if student() && (
+          (resource.data.uid == me() && good() && next().fires == resource.data.fires && next().flags == resource.data.flags)
+          || (resource.data.uid != me() && changed().hasOnly(['fires']) && ((next().fires == resource.data.fires + 1 && !liked() && likes()) || (next().fires == resource.data.fires - 1 && liked() && !likes())))
+          || (resource.data.uid != me() && changed().hasOnly(['flags']) && next().flags == resource.data.flags + 1 && next().flags < 3 && reported()));
+        // Deleting one that was reported also means it can't be posted again
+        allow delete: if (own() && (resource.data.flags == 0 || existsAfter(at('hidden', id)))) || (student() && resource.data.uid != me() && resource.data.flags >= 2 && reported() && existsAfter(at('hidden', id)));
+      }
+      match /hidden/{id} {
+        allow create: if loggedIn() && next().keys().hasOnly(['at']) && next().at == request.time && exists(at('posts', id)) && !existsAfter(at('posts', id));
+      }
+      match /fires/{id} {
+        function count() { return get(at('posts', resource.data.post)).data.fires; }
+        allow read: if own();
+        allow create: if student() && next().keys().hasOnly(['uid', 'post', 'date']) && next().uid == me() && id == next().post + '_' + me() && next().date is string && next().date.size() == 10
+          && getAfter(at('posts', next().post)).data.fires == get(at('posts', next().post)).data.fires + 1;
+        allow delete: if own() && (!exists(at('posts', resource.data.post)) || getAfter(at('posts', resource.data.post)).data.fires == count() - 1);
+      }
+      match /reports/{id} {
+        allow get: if own();
+        allow create: if student() && next().keys().hasOnly(['uid', 'post', 'why', 'at']) && next().uid == me() && id == next().post + '_' + me() && next().at == request.time
+          && next().why in ['mean', 'nude', 'danger', 'spam', 'other'] && exists(at('posts', next().post)) && get(at('posts', next().post)).data.uid != me()
+          && (!existsAfter(at('posts', next().post)) || getAfter(at('posts', next().post)).data.flags == get(at('posts', next().post)).data.flags + 1);
+      }
     }
 
     match /crews/{cid} {
@@ -140,6 +215,13 @@ service cloud.firestore {
         allow read: if inCrew(cid);
         allow create: if inCrew(cid) && next().uid == me() && id == next().photo + '_' + me() && next().keys().hasOnly(['uid', 'week', 'photo']);
         allow delete: if loggedIn() && (resource == null || mine());
+      }
+      // Comments. You can delete your own, and any on your own post
+      match /notes/{id} {
+        allow read: if inCrew(cid);
+        allow create: if inCrew(cid) && next().keys().hasOnly(['uid', 'week', 'post', 'text', 'at']) && next().uid == me() && next().at == request.time
+          && next().week is string && next().week.size() == 10 && next().post is string && next().post.size() <= 60 && next().text is string && next().text.size() > 0 && next().text.size() <= 200;
+        allow delete: if loggedIn() && (resource == null || mine() || resource.data.post.matches('^[0-9-]+_' + me() + '$'));
       }
       match /nudges/{id} {
         allow read: if loggedIn() && (resource.data.to == me() || resource.data.from == me());

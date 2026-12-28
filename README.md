@@ -34,14 +34,15 @@ Your crew gets the same quest every morning, like "hire an animal and give it a 
 
 - **The editor:** move, zoom, turn and flip your photo or clip, add text in five fonts, stickers and drawings, and change it with nine filters and seven adjustments. It has undo, and it works with touch, a mouse or a keyboard
 - **Clips:** pick the best 6 seconds of any video
-- **Feed:** everyone's posts, newest first
+- **Feed:** everyone's posts, newest first, with likes and comments
+- **Campuses:** prove you go to a school with its Google account, then see how everyone there did the same quest, climb the campus leaderboard and find people to add. Works for schools that use Google accounts
 - **Profiles:** a banner, a ring, a title and a bio, with your stats, badges, recent posts and a calendar of your last 18 weeks
 - **Things to unlock:** 12 banners, 9 rings, 13 titles and 9 sea colors, from finishing quests, keeping streaks, leveling up and winning weeks
 - **Leaderboard** for you and your friends, this week or all time
 - **Friends:** add people by username or link, and accept, decline, remove or block
 - **Crews:** up to 12 people, joined by invite link or from your friends list. You can be in more than one
 - **Streaks:** every 7 days in a row saves you a day off, so one missed day doesn't end it
-- **XP:** 40 per quest, or 20 if you do it late. Some days hide a bonus of up to 40. Leveling up lets you pick tomorrow's quest for everyone
+- **XP:** 40 per quest, or 20 if you do it late. Some days hide a bonus of up to 40. Leveling up lets you pick tomorrow's quest for everyone, or write your own
 - **Hints that fit where you live:** a city, a suburb, a campus, the countryside or mostly at home. Nobody else can see your answer
 - **Settings** for light and dark, sound, confetti, vibration, movement, reminders and saving copies
 - **Nudges** for friends who haven't done today's
@@ -51,6 +52,8 @@ Your crew gets the same quest every morning, like "hire an animal and give it a 
 
 - Your crew sees a post as soon as you share it. Rival crews you've both added can see it once the week ends. No other user can, and the database itself enforces that. Whoever runs the database can see what is saved.
 - Anything posted before live posting arrived was promised a Sunday reveal, so it stays locked until then.
+- Your campus only sees a post if you turn that on for that post, and it gets a smaller still picture. You can take it back down any time. Anyone there can report a post, and three reports take it down for good.
+- Joining a campus saves the school's name and a scrambled account number, so one school account can't be used twice. Your school email isn't saved.
 - You can fix the caption, redo a post or delete it. Deleting your account deletes your photos, friends, streak and username.
 - Editing happens on your device. Only the finished version is uploaded, without hidden details like where it was taken.
 
@@ -100,6 +103,7 @@ Plain HTML, CSS and JavaScript, with [three.js](https://threejs.org) for the isl
 | `demo.js`, `shots.js` | The pretend crew and their pictures |
 | `editor.js` | The story editor |
 | `photo.js` | Opening photos, recording clips and drawing the recap card |
+| `campus.js` | School names, and which school an email belongs to |
 | `looks.js` | Banners, rings, titles and the calendar |
 | `firebase/firestore.rules` | Who can see and change what |
 | `sw.js` | Opens the app without internet |

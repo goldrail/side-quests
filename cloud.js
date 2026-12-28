@@ -7,7 +7,10 @@
 //   crews/<crew>        members, invite key and quest picks, with these inside it:
 //     done/<date>_<id>    that someone did a day's quest
 //     photos/<date>_<id>  the photo and caption. Your crew sees it right away, rivals once the week closes
+//     notes/<random>      comments
 //     votes, likes, nudges
+//   schoolkeys, passes  proof that you go to a school. Your school email itself is never saved
+//   campuses/<school>   people (the leaderboard), posts shared there, fires, reports and what got taken down
 // firebase/firestore.rules decides who can see what. Nothing in this file does.
 import config, { practice } from './firebase-config.js';
 import { blank, at, changed, now } from './state.js';
@@ -15,6 +18,7 @@ import { TZ, dayKey, monday, opensAt, weekNo, weekday } from './time.js';
 import { questFor } from './quests.js';
 import { xpOf, weekXp, streak } from './progress.js';
 import { calendar } from './looks.js';
+import { schoolOf } from './campus.js';
 
 export const canLogin = !!config && !window.claude;
 export let S = blank();
@@ -43,6 +47,7 @@ export function whyNot(e) {
   if (/popup-blocked/.test(c)) return 'Your browser blocked the Google window. Allow pop-ups here and try again.';
   if (/unauthorized-domain/.test(c)) return 'This website isn’t on the allowed list in Firebase yet.';
   if (/operation-not-allowed|configuration-not-found/.test(c)) return 'Google login isn’t turned on in Firebase yet.';
+  if (/not-school/.test(c)) return 'That isn’t a school account. Use the one that ends in .edu';
   if (/network|unavailable/.test(c)) return 'Can’t connect. Check your internet and try again.';
   if (/resource-exhausted/.test(c)) return 'The app hit its free limit for today. Try again tomorrow.';
   return 'That didn’t work. Try again in a minute.';
@@ -69,7 +74,8 @@ export async function start() {
   const watch = (what, use) => new Promise((ok, no) => { let live = false; stops.push(fb.onSnapshot(what, d => { use(d); if (!live) { live = true; ok(); } changed(); }, e => { console.error(e); if (!live) no(e); })); });
   try {
     await Promise.all([
-      watch(ref('users', uid()), d => { const u = d.data() || {}; Object.assign(S.me, { days: u.days || {}, used: num(u.used, 9999), sea: u.sea || 'tide', won: u.won || [], place: String(u.place || ''), was: u.was || [] }); }),
+      watch(ref('users', uid()), d => { const u = d.data() || {}; Object.assign(S.me, { days: u.days || {}, used: num(u.used, 9999), sea: u.sea || 'tide', won: u.won || [], shared: u.shared || {}, place: String(u.place || ''), was: u.was || [] }); }),
+      watch(ref('passes', uid()), d => { const p = d.data(); if (!p) { shutCampus(); S.campus = null; } else if (S.campus?.id !== p.campus || S.campus.key !== p.key) { shutCampus(); S.campus = { id: p.campus, key: p.key, posts: null, people: null, fires: new Set(), moved: false }; } }),
       watch(ref('people', uid()), d => { if (d.exists()) { const p = clean(d.data()); Object.assign(S.me, p); S.people[uid()] = p; } else S.me.username = ''; }),
       watch(fb.query(sub('crews'), fb.where('members', 'array-contains', uid())), d => {
         S.crews = d.docs.map(x => ({ id: x.id, ...x.data() })).sort((a, b) => a.made.localeCompare(b.made) || a.id.localeCompare(b.id));
@@ -96,6 +102,7 @@ export function watch(cid, week) {
   if (!had && crew) {
     on(fb.query(sub('crews', cid, 'done'), when), l => { S.done[key] = l.map(d => { const x = d.data(); return { uid: x.uid, date: x.date, late: x.late, at: x.at.toMillis() }; }); });
     on(fb.query(sub('crews', cid, 'hypes'), fb.where('week', '==', week)), l => { S.hypes[key] = l.map(d => d.data()); });
+    on(fb.query(sub('crews', cid, 'notes'), fb.where('week', '==', week)), l => { S.notes[key] = l.map(d => { const x = d.data({ serverTimestamps: 'estimate' }); meet(x.uid); return { id: d.id, uid: x.uid, post: String(x.post), text: String(x.text).slice(0, 200), at: x.at.toMillis() }; }).sort((a, b) => a.at - b.at); });
     on(fb.query(sub('crews', cid, 'nudges'), fb.where('to', '==', uid()), fb.where('date', '==', dayKey(now(), tz))), l => { S.nudges = l.map(d => ({ id: d.id, cid, ...d.data() })); });
   }
   if (!open && !crew) return;
@@ -111,7 +118,7 @@ export function watch(cid, week) {
   if (open) on(fb.query(sub('crews', cid, 'votes'), same), l => { S.votes[key] = l.map(d => d.data()); });
 }
 const link = b => URL.createObjectURL(new Blob([b.toUint8Array()], { type: 'image/jpeg' }));
-function forget(cid) { for (const [k, w] of watching) if (k.startsWith(cid + '/')) { w.stops.forEach(f => f()); watching.delete(k); for (const l of ['done', 'photos', 'votes', 'likes', 'hypes']) delete S[l][k]; } }
+function forget(cid) { for (const [k, w] of watching) if (k.startsWith(cid + '/')) { w.stops.forEach(f => f()); watching.delete(k); for (const l of ['done', 'photos', 'votes', 'likes', 'hypes', 'notes']) delete S[l][k]; } }
 
 // ---- you ----
 export const whoIs = async name => (await read('usernames', name))?.uid || null;
@@ -132,7 +139,7 @@ export const setPlace = place => fb.setDoc(ref('users', uid()), { place }, { mer
 // ---- friends ----
 export const ask = id => fb.setDoc(linkTo(id), { members: pair(uid(), id), from: uid(), status: 'asked' });
 export const accept = id => fb.updateDoc(linkTo(id), { status: 'friends' });
-export const block = id => fb.updateDoc(linkTo(id), { status: 'blocked', from: uid() });
+export const block = id => (S.links.some(l => l.uid === id) ? fb.updateDoc(linkTo(id), { status: 'blocked', from: uid() }) : fb.setDoc(linkTo(id), { members: pair(uid(), id), from: uid(), status: 'blocked' }));
 export const drop = id => fb.deleteDoc(linkTo(id));
 
 // ---- crews ----
@@ -180,16 +187,16 @@ export async function post({ cid, date, blob, cap, late, clip }) {
   const worth = S.me.days[date] === 1 ? 1 : late ? .5 : 1, days = { ...S.me.days, [date]: worth };
   b.set(ref('users', uid()), { days: { [date]: worth } }, { merge: true });
   b.update(ref('people', uid()), score(days));
-  await b.commit();
+  await b.commit(); rank(days);
 }
 export async function unpost(cid, date) {
   const id = `${date}_${uid()}`, b = fb.writeBatch(db), days = { ...S.me.days }; delete days[date];
-  for (const c of sameQuest(cid, date)) { b.delete(ref('crews', c.id, 'done', id)); b.delete(ref('crews', c.id, 'photos', id)); b.delete(ref('crews', c.id, 'clips', id)); }
+  for (const c of sameQuest(cid, date)) { b.delete(ref('crews', c.id, 'done', id)); b.delete(ref('crews', c.id, 'photos', id)); b.delete(ref('crews', c.id, 'clips', id)); for (const n of S.notes[at(c.id, monday(date))] || []) if (n.post === id) b.delete(ref('crews', c.id, 'notes', n.id)); }
   b.set(ref('users', uid()), { days: { [date]: fb.deleteField() } }, { merge: true }); b.update(ref('people', uid()), score(days));
-  await b.commit();
+  await b.commit(); rank(days); if (S.me.shared[date]) await campusDrop(date);
 }
 // Fixes the words on something you posted this week
-export async function recap(cid, date, cap) { const b = fb.writeBatch(db), id = `${date}_${uid()}`; for (const c of sameQuest(cid, date)) if (await read('crews', c.id, 'photos', id).catch(() => null)) b.update(ref('crews', c.id, 'photos', id), { cap }); await b.commit(); }
+export async function recap(cid, date, cap) { const b = fb.writeBatch(db), id = `${date}_${uid()}`; for (const c of sameQuest(cid, date)) if (await read('crews', c.id, 'photos', id).catch(() => null)) b.update(ref('crews', c.id, 'photos', id), { cap }); await b.commit(); if (S.me.shared[date]) await fb.updateDoc(ref('campuses', S.me.shared[date], 'posts', id), { cap, at: fb.serverTimestamp() }).catch(() => {}); }
 export async function mine(cid, date) { const x = await read('crews', cid, 'photos', `${date}_${uid()}`); return x && { id: `${date}_${uid()}`, cid, uid: uid(), date, vid: x.vid === true, cap: String(x.cap), at: x.at.toMillis(), src: link(x.pic) }; }
 export const removePhoto = async (cid, p) => { const b = fb.writeBatch(db); b.delete(ref('crews', cid, 'photos', p.id)); b.delete(ref('crews', cid, 'done', p.id)); b.delete(ref('crews', cid, 'clips', p.id)); await b.commit(); };
 export const nudge = (cid, to, date) => fb.setDoc(ref('crews', cid, 'nudges', `${date}_${to}_${uid()}`), { from: uid(), to, date });
@@ -198,6 +205,8 @@ export const vote = (cid, week, wins) => fb.setDoc(ref('crews', cid, 'votes', `$
 export const like = (cid, week, photo, on) => { const r = ref('crews', cid, 'likes', `${photo}_${uid()}`); return on ? fb.setDoc(r, { uid: uid(), week, photo }) : fb.deleteDoc(r); };
 
 export const hype = (cid, week, done, on) => { const r = ref('crews', cid, 'hypes', `${done}_${uid()}`); return on ? fb.setDoc(r, { uid: uid(), week, done }) : fb.deleteDoc(r); };
+export const note = (cid, week, post, text) => fb.setDoc(fb.doc(sub('crews', cid, 'notes')), { uid: uid(), week, post, text, at: fb.serverTimestamp() });
+export const dropNote = (cid, week, id) => fb.deleteDoc(ref('crews', cid, 'notes', id));
 // Clips are bigger than photos, so one is only fetched when somebody presses play
 const films = new Map();
 export async function clip(p) {
@@ -206,17 +215,92 @@ export async function clip(p) {
   const url = URL.createObjectURL(new Blob([x.film.toUint8Array()], { type: x.type === 'video/webm' ? 'video/webm' : 'video/mp4' })); films.set(k, url); return url;
 }
 
+// ---- campus ----
+let side = null, campusStops = [], campusKey = '';
+// Gets the school login ready before the tap, because Safari blocks a window that opens late
+export async function campusReady() {
+  if (side || practice || schoolOf(user.email)) return; const app = fb.initializeApp(config, 'school-' + Date.now());
+  side = { app, auth: fb.initializeAuth(app, { persistence: fb.inMemoryPersistence, popupRedirectResolver: fb.browserPopupRedirectResolver }) };
+}
+const scramble = async s => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))), b => b.toString(16).padStart(2, '0')).join('');
+// Logs in to the school account on the side, just long enough to prove it's yours. Your main login doesn't change
+export async function joinCampus() {
+  let u = user, store = db, fresh = false;
+  try {
+    if (!schoolOf(user.email)) {
+      let got;
+      if (practice) {
+        const app = fb.initializeApp(config, 'school-' + Date.now()), a = fb.initializeAuth(app, { persistence: fb.inMemoryPersistence }), email = localStorage.getItem('practice-school') || 'tester@umich.edu'; fb.connectAuthEmulator(a, 'http://127.0.0.1:9099', { disableWarnings: true });
+        side = { app, auth: a }; got = await fb.signInWithCredential(a, fb.GoogleAuthProvider.credential(JSON.stringify({ sub: 'school-' + email, email, email_verified: true, name: email })));
+      } else {
+        if (!side) await campusReady(); const ask = new fb.GoogleAuthProvider(); ask.setCustomParameters({ prompt: 'select_account', hd: '*' }); got = await fb.signInWithPopup(side.auth, ask);
+      }
+      u = got.user; fresh = !!fb.getAdditionalUserInfo(got)?.isNewUser; store = fb.initializeFirestore(side.app, {}); if (practice) fb.connectFirestoreEmulator(store, '127.0.0.1', 8080);
+    }
+    const p = u.providerData.find(x => x.providerId === 'google.com'), campus = schoolOf(u.email); if (!campus || !p) throw Object.assign(new Error('school'), { code: 'sq/not-school' });
+    const key = await scramble(p.uid); await fb.setDoc(fb.doc(store, 'schoolkeys', key), { campus, who: uid() });
+    await fb.setDoc(ref('passes', uid()), { campus, key }); S.campus = { id: campus, key, posts: null, people: null, fires: new Set(), moved: false }; shutCampus(); await rank(S.me.days); changed(); return campus;
+  } finally {
+    // Only ever removes the login this made a moment ago, never one somebody already had
+    if (u !== user) { if (fresh) await fb.deleteUser(u).catch(console.error); }
+    if (side && u !== user) { const s = side; side = null; if (store !== db) await fb.terminate(store).catch(() => {}); await fb.deleteApp(s.app).catch(() => {}); }
+  }
+}
+const inside = (...p) => ref('campuses', S.campus.id, ...p);
+const rank = async days => { if (S.campus && !S.campus.moved) { const s = score(days); await fb.setDoc(inside('people', uid()), { uid: uid(), rank: weekNo(s.wk) * 10000 + Math.min(1000, s.wxp) }).catch(console.error); } };
+function shutCampus() { campusStops.forEach(f => f()); campusStops = []; campusKey = ''; }
+// Follows the newest posts and the leaderboard while you have the page open
+export function openCampus(most) {
+  const c = S.campus, k = c && `${c.id}/${most}`; if (!c || c.moved || campusKey === k) return; shutCampus(); campusKey = k;
+  const inn = what => sub('campuses', c.id, what), oops = e => { console.error(e); shutCampus(); if (e.code === 'permission-denied') c.moved = true; else setTimeout(changed, 15000); changed(); };
+  campusStops.push(fb.onSnapshot(fb.query(inn('posts'), fb.orderBy('at', 'desc'), fb.limit(most)), l => {
+    const old = Object.fromEntries((c.posts || []).map(p => [p.id, p])), need = new Set();
+    c.posts = l.docs.map(d => { const x = d.data({ serverTimestamps: 'estimate' }), was = old[d.id], cap = String(x.cap); meet(x.uid); if (!c.dates?.has(x.date)) need.add(String(x.date)); return { id: d.id, uid: x.uid, date: String(x.date), cap, quest: String(x.quest), at: x.at.toMillis(), fires: num(x.fires, 1e6), size: x.pic.toUint8Array().length, src: was && was.size === x.pic.toUint8Array().length && was.cap === cap ? was.src : link(x.pic) }; });
+    if (need.size) { c.dates = new Set([...(c.dates || []), ...need]); fb.getDocs(fb.query(inn('fires'), fb.where('uid', '==', uid()), fb.where('date', 'in', [...need].slice(0, 30)))).then(f => { f.forEach(d => c.fires.add(d.data().post)); changed(); }, console.error); }
+    changed();
+  }, oops), fb.onSnapshot(fb.query(inn('people'), fb.orderBy('rank', 'desc'), fb.limit(50)), l => { c.people = l.docs.map(d => { const x = d.data(); meet(d.id); return { uid: d.id, week: Math.floor(x.rank / 10000), xp: x.rank % 10000 }; }); changed(); }, oops));
+}
+export async function campusPost({ date, blob, cap, quest }) {
+  const r = inside('posts', `${date}_${uid()}`), pic = fb.Bytes.fromUint8Array(new Uint8Array(await blob.arrayBuffer())), x = { uid: uid(), date, cap, quest: quest.slice(0, 160), pic, at: fb.serverTimestamp() };
+  if (S.me.shared[date] === S.campus.id && (await fb.getDoc(r)).exists()) await fb.updateDoc(r, x); else await fb.setDoc(r, { ...x, fires: 0, flags: 0 });
+  await fb.setDoc(ref('users', uid()), { shared: { [date]: S.campus.id } }, { merge: true });
+}
+// One that somebody reported can't be put back up
+export async function campusDrop(date) {
+  const at = S.me.shared[date]; if (!at) return; const id = `${date}_${uid()}`, r = ref('campuses', at, 'posts', id), b = fb.writeBatch(db), old = await fb.getDoc(r).catch(() => null);
+  if (!old || old.exists()) { b.delete(r); if (old?.data().flags > 0) b.set(ref('campuses', at, 'hidden', id), { at: fb.serverTimestamp() }); await b.commit(); }
+  await fb.setDoc(ref('users', uid()), { shared: { [date]: fb.deleteField() } }, { merge: true });
+}
+export async function campusLike(p, on) {
+  const b = fb.writeBatch(db), r = inside('fires', `${p.id}_${uid()}`); b.update(inside('posts', p.id), { fires: fb.increment(on ? 1 : -1) }); if (on) b.set(r, { uid: uid(), post: p.id, date: p.date }); else b.delete(r);
+  const f = S.campus.fires; f[on ? 'add' : 'delete'](p.id); try { await b.commit(); } catch (e) { f[on ? 'delete' : 'add'](p.id); throw e; }
+}
+// The third report takes it down
+export async function report(p, why) {
+  const old = await fb.getDoc(inside('posts', p.id)), b = fb.writeBatch(db); if (!old.exists() || (await fb.getDoc(inside('reports', `${p.id}_${uid()}`)).catch(() => null))?.exists()) return;
+  b.set(inside('reports', `${p.id}_${uid()}`), { uid: uid(), post: p.id, why, at: fb.serverTimestamp() });
+  if (old.data().flags >= 2) { b.delete(inside('posts', p.id)); b.set(inside('hidden', p.id), { at: fb.serverTimestamp() }); } else b.update(inside('posts', p.id), { flags: fb.increment(1) });
+  await b.commit();
+}
+export async function leaveCampus() {
+  const c = S.campus; if (!c) return; shutCampus(); for (const d of Object.keys(S.me.shared)) await campusDrop(d);
+  const mineF = await fb.getDocs(fb.query(sub('campuses', c.id, 'fires'), fb.where('uid', '==', uid())));
+  for (const f of mineF.docs) { const b = fb.writeBatch(db); b.update(inside('posts', f.data().post), { fires: fb.increment(-1) }); b.delete(f.ref); await b.commit().catch(() => fb.deleteDoc(f.ref)).catch(console.error); }
+  await fb.deleteDoc(inside('people', uid())); if (!c.moved) await fb.deleteDoc(ref('schoolkeys', c.key)); await fb.deleteDoc(ref('passes', uid()));
+}
+
 // ---- leaving ----
-async function close() { stops.forEach(f => f()); watching.forEach(w => w.stops.forEach(f => f())); await fb.terminate(db); await fb.clearIndexedDbPersistence(db).catch(() => {}); }
+async function close() { shutCampus(); stops.forEach(f => f()); watching.forEach(w => w.stops.forEach(f => f())); await fb.terminate(db); await fb.clearIndexedDbPersistence(db).catch(() => {}); }
 // Also clears the copy on this device, in case it's shared
 export async function signOut() { await Promise.race([fb.waitForPendingWrites(db), new Promise(r => setTimeout(r, 4000))]); await fb.signOut(auth); await close(); }
 export async function deleteAccount() {
   if (!practice) await fb.reauthenticateWithPopup(user, new fb.GoogleAuthProvider(), fb.browserPopupRedirectResolver);
   const gone = [], dates = Object.keys(S.me.days), weeks = [...new Set(dates.map(monday))];
-  for (const c of S.crews) for (const [name, field] of [['likes', 'uid'], ['hypes', 'uid'], ['nudges', 'from']]) (await fb.getDocs(fb.query(sub('crews', c.id, name), fb.where(field, '==', uid())))).forEach(d => gone.push(d.ref));
+  for (const c of S.crews) for (const [name, field] of [['likes', 'uid'], ['hypes', 'uid'], ['notes', 'uid'], ['nudges', 'from']]) (await fb.getDocs(fb.query(sub('crews', c.id, name), fb.where(field, '==', uid())))).forEach(d => gone.push(d.ref));
   // Crews you left still have your photos, and you're allowed to delete those too
   for (const cid of new Set([...(S.me.was || []), ...S.crews.map(c => c.id)])) for (const [name, ids] of [['photos', dates], ['clips', dates], ['done', dates], ['votes', weeks]]) for (const d of ids) gone.push(ref('crews', cid, name, `${d}_${uid()}`));
   for (let i = 0; i < gone.length; i += 100) { const b = fb.writeBatch(db); gone.slice(i, i + 100).forEach(r => b.delete(r)); await b.commit(); }
+  await leaveCampus();
   for (const c of S.crews) await leave(c.id);
   for (const c of S.invites) await decline(c.id);
   const b = fb.writeBatch(db);

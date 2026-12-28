@@ -2,7 +2,7 @@
 import { test, before, after, beforeEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertFails as no, assertSucceeds as yes } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, updateDoc, deleteDoc, writeBatch, getDocs, query, collection, where, arrayUnion, arrayRemove, Timestamp, Bytes } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, deleteDoc, writeBatch, getDocs, query, collection, where, arrayUnion, arrayRemove, Timestamp, Bytes, serverTimestamp, increment, orderBy, limit } from 'firebase/firestore';
 let env; const as = u => env.authenticatedContext(u).firestore(), out = () => env.unauthenticatedContext().firestore();
 const admin = f => env.withSecurityRulesDisabled(c => f(c.firestore()));
 const crew = (members, x = {}) => ({ name: 'Crew', owner: members[0], members, invited: [], out: [], key: 'secretkey123', picks: {}, tz: 'UTC', made: '2026-12-21', ...x });
@@ -81,4 +81,47 @@ test('hypes are only yours to give', async () => {
   const id = u => `${ID('bob')}_${u}`, h = u => ({ uid: u, week: '2026-12-28', done: ID('bob') });
   await yes(setDoc(doc(as('ann'), 'crews/c/hypes', id('ann')), h('ann'))); await no(setDoc(doc(as('ann'), 'crews/c/hypes', id('bob')), h('bob'))); await no(setDoc(doc(as('zed'), 'crews/c/hypes', id('zed')), h('zed')));
   await yes(getDoc(doc(as('bob'), 'crews/c/hypes', id('ann')))); await no(deleteDoc(doc(as('bob'), 'crews/c/hypes', id('ann')))); await yes(deleteDoc(doc(as('ann'), 'crews/c/hypes', id('ann'))));
+});
+
+// ---- campuses ----
+const HEX = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+const school = (u, email, x = {}) => env.authenticatedContext('school-' + u, { email, email_verified: true, firebase: { sign_in_provider: 'google.com', identities: { 'google.com': ['g-' + u] } }, ...x }).firestore();
+const enroll = async (u, email = `${u}@umich.edu`, campus = 'umich.edu') => { const key = await HEX('g-' + u); await yes(setDoc(doc(school(u, email), 'schoolkeys', key), { campus, who: u })); await yes(setDoc(doc(as(u), 'passes', u), { campus, key })); return key; };
+const TODAY = new Date().toISOString().slice(0, 10), PID = u => `${TODAY}_${u}`, P = 'campuses/umich.edu/posts', shared = u => ({ uid: u, date: TODAY, at: serverTimestamp(), cap: 'hi', quest: 'Do it', pic, fires: 0, flags: 0 });
+const fire = (u, id, n) => { const d = as(u), b = writeBatch(d), r = doc(d, 'campuses/umich.edu/fires', `${id}_${u}`); b.update(doc(d, P, id), { fires: increment(n) }); n > 0 ? b.set(r, { uid: u, post: id, date: TODAY }) : b.delete(r); return b.commit(); };
+const report = (u, id, last) => { const d = as(u), b = writeBatch(d); b.set(doc(d, 'campuses/umich.edu/reports', `${id}_${u}`), { uid: u, post: id, why: 'spam', at: serverTimestamp() }); if (last) { b.delete(doc(d, P, id)); b.set(doc(d, 'campuses/umich.edu/hidden', id), { at: serverTimestamp() }); } else b.update(doc(d, P, id), { flags: increment(1) }); return b.commit(); };
+test('only a real school Google account gets you into its campus', async () => {
+  const k = await HEX('g-ann'), put = (d, campus = 'umich.edu', key = k) => setDoc(doc(d, 'schoolkeys', key), { campus, who: 'ann' });
+  await no(put(school('ann', 'ann@gmail.com'), 'gmail.com')); await no(put(school('ann', 'ann@gmail.com'))); await no(put(school('ann', 'ann@msu.edu'))); await no(put(school('ann', 'ann@umich.edu.evil.com'))); await no(put(school('ann', 'ann@umich.edu', { email_verified: false })));
+  await no(put(school('ann', 'ann@umich.edu', { firebase: { sign_in_provider: 'password', identities: { 'google.com': ['g-ann'] } } }))); await no(put(school('ann', 'ann@umich.edu'), 'umich.edu', await HEX('g-bob'))); await no(put(as('ann')));
+  await no(setDoc(doc(as('ann'), 'passes/ann'), { campus: 'umich.edu', key: k })); await yes(put(school('ann', 'Ann@med.umich.edu'))); await no(setDoc(doc(as('bob'), 'passes/bob'), { campus: 'umich.edu', key: k })); await no(setDoc(doc(as('ann'), 'passes/ann'), { campus: 'msu.edu', key: k }));
+  await yes(setDoc(doc(as('ann'), 'passes/ann'), { campus: 'umich.edu', key: k })); await no(getDoc(doc(as('bob'), 'passes/ann'))); await no(getDoc(doc(as('bob'), 'schoolkeys', k)));
+  await yes(setDoc(doc(school('uk', 'x@student.ox.ac.uk'), 'schoolkeys', await HEX('g-uk')), { campus: 'ox.ac.uk', who: 'uk' }));
+});
+test('a campus is only for its own students, and one school account can’t cover two people', async () => {
+  const key = await enroll('ann'); await enroll('zed', 'zed@msu.edu', 'msu.edu'); const see = u => getDocs(query(collection(as(u), P), orderBy('at', 'desc'), limit(20)));
+  await yes(setDoc(doc(as('ann'), P, PID('ann')), shared('ann'))); await yes(see('ann')); await no(see('zed')); await no(see('bob')); await no(getDoc(doc(as('zed'), P, PID('ann')))); await no(setDoc(doc(as('zed'), P, PID('zed')), shared('zed')));
+  await yes(setDoc(doc(as('ann'), 'campuses/umich.edu/people/ann'), { uid: 'ann', rank: 29000120 })); await no(setDoc(doc(as('ann'), 'campuses/umich.edu/people/ann'), { uid: 'ann', rank: 29009999 })); await no(getDocs(collection(as('zed'), 'campuses/umich.edu/people')));
+  await yes(setDoc(doc(school('ann', 'ann@umich.edu'), 'schoolkeys', key), { campus: 'umich.edu', who: 'bob' })); await no(see('ann')); await yes(setDoc(doc(as('bob'), 'passes/bob'), { campus: 'umich.edu', key })); await yes(see('bob')); await yes(deleteDoc(doc(as('ann'), P, PID('ann'))));
+});
+test('campus posts are your own, dated about now, and start at zero', async () => {
+  await enroll('ann'); await enroll('bob'); const put = (u, id, x) => setDoc(doc(as(u), P, id), { ...shared('ann'), ...x });
+  await no(put('bob', PID('ann'))); await no(put('ann', PID('ann'), { fires: 50 })); await no(put('ann', '2020-01-01_ann', { date: '2020-01-01' })); await no(put('ann', PID('ann'), { at: past })); await no(put('ann', PID('ann'), { pic: Bytes.fromUint8Array(new Uint8Array(140000)) })); await yes(put('ann', PID('ann')));
+  await no(updateDoc(doc(as('ann'), P, PID('ann')), { fires: 9 })); await yes(updateDoc(doc(as('ann'), P, PID('ann')), { cap: 'better', at: serverTimestamp() })); await no(updateDoc(doc(as('bob'), P, PID('ann')), { cap: 'hacked' })); await no(deleteDoc(doc(as('bob'), P, PID('ann'))));
+});
+test('one like each on campus', async () => {
+  await enroll('ann'); await enroll('bob'); const id = PID('ann'); await yes(setDoc(doc(as('ann'), P, id), shared('ann'))); await no(updateDoc(doc(as('bob'), P, id), { fires: 1 })); await yes(fire('bob', id, 1)); await no(fire('bob', id, 1)); await no(fire('ann', id, 1));
+  await no(deleteDoc(doc(as('bob'), 'campuses/umich.edu/fires', `${id}_bob`))); await yes(fire('bob', id, -1)); await no(fire('bob', id, -1)); await no(fire('zed', id, 1)); await yes(getDocs(query(collection(as('bob'), 'campuses/umich.edu/fires'), where('uid', '==', 'bob'), where('date', 'in', [TODAY]))));
+});
+test('three reports take a post down for good, and nobody can do it alone', async () => {
+  for (const u of ['ann', 'bob', 'rae', 'zed']) await enroll(u); const id = PID('ann'); await yes(setDoc(doc(as('ann'), P, id), shared('ann')));
+  await no(report('bob', id, true)); await yes(report('bob', id)); await no(report('bob', id)); await no(report('ann', id)); await no(updateDoc(doc(as('rae'), P, id), { flags: increment(1) })); await no(deleteDoc(doc(as('ann'), P, id))); await yes(report('rae', id)); await no(report('zed', id));
+  await no(setDoc(doc(as('zed'), 'campuses/umich.edu/hidden', id), { at: serverTimestamp() })); await yes(report('zed', id, true)); await no(setDoc(doc(as('ann'), P, id), shared('ann'))); await no(getDoc(doc(as('ann'), 'campuses/umich.edu/reports', `${id}_bob`)));
+});
+test('you can block somebody you never added', async () => { await yes(setDoc(doc(as('ann'), 'links/ann_zed'), { members: ['ann', 'zed'], from: 'ann', status: 'blocked' })); await no(deleteDoc(doc(as('zed'), 'links/ann_zed'))); await no(setDoc(doc(as('bob'), 'links/bob_zed'), { members: ['bob', 'zed'], from: 'zed', status: 'blocked' })); });
+test('comments stay in the crew, and the poster can remove them', async () => {
+  const n = (u, x = {}) => ({ uid: u, week: '2026-12-28', post: ID('ann'), text: 'lol', at: serverTimestamp(), ...x }), at = (u, i) => doc(as(u), 'crews/c/notes', i);
+  await yes(setDoc(at('bob', 'n1'), n('bob'))); await no(setDoc(at('zed', 'n2'), n('zed'))); await no(setDoc(at('bob', 'n2'), n('ann'))); await no(setDoc(at('bob', 'n2'), n('bob', { text: 'x'.repeat(201) }))); await no(setDoc(at('bob', 'n1'), n('bob', { text: 'edited' })));
+  await yes(getDocs(query(collection(as('ann'), 'crews/c/notes'), where('week', '==', '2026-12-28')))); await no(getDocs(query(collection(as('zed'), 'crews/c/notes'), where('week', '==', '2026-12-28')))); await yes(deleteDoc(at('ann', 'n1')));
+  await yes(setDoc(at('ann', 'n3'), n('ann'))); await no(deleteDoc(at('bob', 'n3')));
 });

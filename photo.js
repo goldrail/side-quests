@@ -4,6 +4,8 @@ const open = src => new Promise((ok, no) => { const i = new Image(); i.onload = 
 export async function load(file) { const url = URL.createObjectURL(file); try { return await open(url); } finally { setTimeout(() => URL.revokeObjectURL(url), 5000); } }
 // A copy no bigger than most on its long side, so huge camera photos stay quick to edit
 export function shrink(img, most) { const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = Math.min(1, most / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c; }
+// A smaller copy for campus, since a lot more people load those
+export async function small(src) { const i = await open(src); for (const [w, q] of [[640, .74], [560, .66], [480, .55], [360, .5]]) { const b = await new Promise(r => { const c = shrink(i, w), f = document.createElement('canvas'); f.width = c.width; f.height = c.height; const x = f.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, f.width, f.height); x.drawImage(c, 0, 0); f.toBlob(r, 'image/jpeg', q); }); if (b.size < 115000) return b; } throw new Error('too big'); }
 // ---- clips ----
 // A clip is at most 6 seconds and under 900 KB, so it fits in the database's free plan next to the photos.
 // Drawing it again also drops anything hidden in the original file, like where it was filmed.
