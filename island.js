@@ -1,0 +1,126 @@
+// The 3D island. createIsland(canvas, onTap) returns the controls the app uses.
+function createIsland(canvas, onTap) {
+  if (!window.THREE) return null;
+  const T3 = THREE, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let ren;
+  try { ren = new T3.WebGLRenderer({ canvas, alpha: true, antialias: true }); } catch { return null; }
+  ren.outputEncoding = T3.sRGBEncoding;
+  ren.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  ren.shadowMap.enabled = true; ren.shadowMap.type = T3.PCFSoftShadowMap;
+  const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(30, 1, .1, 200);
+  const hemi = new T3.HemisphereLight(0xffffff, 0xd8c48a, .72), sun = new T3.DirectionalLight(0xfff6e0, .72);
+  sun.position.set(-7, 12, 7); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, far: 40 }); sun.shadow.bias = -.002; sun.shadow.normalBias = .03;
+  scene.add(hemi, sun, sun.target);
+
+  const PLASTER = new T3.Color('#fbf8f0').convertSRGBToLinear(), col = c => new T3.Color(c).convertSRGBToLinear();
+  const mat = c => { const m = new T3.MeshLambertMaterial({ color: col(c), flatShading: false }); m.userData.c = m.color.clone(); return m; };
+  const add = (g, geo, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new T3.Mesh(geo, mat(c)); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+  const box = (w, h, d) => new T3.BoxGeometry(w, h, d), ball = (r, a = 24) => new T3.SphereGeometry(r, a, 18), cyl = (a, b, h, s = 28) => new T3.CylinderGeometry(a, b, h, s), cone = (r, h, s = 24) => new T3.ConeGeometry(r, h, s);
+  const squash = (m, x, y, z) => (m.scale.set(x, y, z), m);
+  const extr = (pts, depth) => { const s = new T3.Shape(); pts(s); return new T3.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 3, curveSegments: 16 }).translate(0, 0, -depth / 2); };
+
+  const build = [
+    g => { // dog with a job
+      squash(add(g, ball(.5), '#c98a4b', 0, .52, -.12), .85, 1.05, .95); add(g, ball(.42), '#c98a4b', 0, 1.22, .12);
+      squash(add(g, ball(.2), '#fff', 0, 1.12, .48), 1.1, .8, .8); add(g, ball(.075), '#16181d', 0, 1.2, .64);
+      for (const s of [-1, 1]) { squash(add(g, ball(.2), '#8a5529', s * .42, 1.2, .05, 0, 0, s * .3), .5, 1.5, .9); add(g, ball(.05), '#16181d', s * .16, 1.33, .49); squash(add(g, ball(.15), '#c98a4b', s * .26, .12, .3), 1, .8, 1.4); }
+      add(g, cyl(.33, .36, .1), '#e6392f', 0, .88, .02); add(g, box(.5, .26, .06), '#fff', 0, .6, .4, -.15); add(g, box(.5, .09, .07), '#0d5bd7', 0, .69, .39, -.15);
+    },
+    g => { // the tower
+      let y = 0; const up = (h, f) => { f(y + h / 2); y += h; };
+      up(.22, y => add(g, box(1.15, .22, .85), '#1f49c8', 0, y, 0, 0, .2)); up(.2, y => add(g, box(1.05, .2, .8), '#f7c531', .05, y, 0, 0, -.15));
+      up(.6, y => add(g, cyl(.36, .27, .6), '#e6392f', 0, y, 0)); up(.62, y => { add(g, cyl(.29, .29, .62), '#2e9e6b', .04, y, 0); add(g, cyl(.3, .3, .06), '#dfe3e6', .04, y + .28, 0); });
+      up(.46, y => add(g, ball(.25), '#f78f35', 0, y, 0)); up(.36, y => { squash(add(g, ball(.26), '#ffcf1f', 0, y, 0), 1.25, .75, .9); add(g, ball(.15), '#ffcf1f', .2, y + .24, 0); add(g, cone(.06, .15), '#f47a1f', .38, y + .23, 0, 0, 0, -1.57); });
+    },
+    g => { // the house that looks back
+      add(g, box(1.25, 1, 1), '#f8d25c', 0, .5, 0); add(g, cone(1.12, .75, 4), '#b4442f', 0, 1.37, 0, 0, Math.PI / 4);
+      for (const s of [-1, 1]) { add(g, box(.32, .32, .06), '#fff', s * .32, .68, .51); add(g, box(.17, .2, .06), '#16181d', s * .32 + .03, .66, .54); }
+      add(g, box(.56, .3, .06), '#7d2f22', 0, .24, .51); add(g, box(.36, .08, .06), '#fff', 0, .35, .54); add(g, box(.2, .5, .2), '#8f3423', .4, 1.55, -.15);
+    },
+    g => { // cactus in a cowboy hat
+      add(g, cyl(.42, .3, .42), '#d8683a', 0, .21, 0); add(g, cyl(.47, .47, .12), '#e87f50', 0, .42, 0);
+      add(g, cyl(.24, .24, .95), '#3a9a54', 0, .92, 0); add(g, ball(.24), '#3a9a54', 0, 1.4, 0);
+      for (const [s, h] of [[-1, .95], [1, 1.12]]) { add(g, cyl(.1, .1, .3), '#3a9a54', s * .34, h - .12, 0, 0, 0, Math.PI / 2); add(g, cyl(.11, .11, .36), '#3a9a54', s * .46, h + .05, 0); add(g, ball(.11), '#3a9a54', s * .46, h + .23, 0); add(g, ball(.11), '#3a9a54', s * .46, h - .12, 0); }
+      squash(add(g, cyl(.56, .56, .06), '#a4693a', 0, 1.56, 0, 0, 0, .1), 1, 1, .72); add(g, cyl(.22, .3, .36), '#a4693a', 0, 1.74, 0, 0, 0, .1); add(g, cyl(.3, .31, .08), '#3b2616', 0, 1.62, 0, 0, 0, .1);
+    },
+    g => { // noodles, wrong place
+      add(g, cyl(.8, .38, .62, 36), '#e6392f', 0, .36, 0); add(g, cyl(.38, .42, .1), '#fff', 0, .05, 0); add(g, cyl(.73, .73, .05, 36), '#f3c46b', 0, .67, 0);
+      for (let i = 0; i < 5; i++) add(g, new T3.TorusGeometry(.17 + i * .05, .035, 8, 24), '#fff0c2', Math.cos(i * 1.3) * .27, .71, Math.sin(i * 1.3) * .27, Math.PI / 2);
+      squash(add(g, ball(.2), '#fff', .32, .7, .26), 1, .4, 1); squash(add(g, ball(.1), '#ff9d1e', .32, .77, .26), 1, .5, 1);
+      for (const x of [-.12, .02]) add(g, cyl(.03, .03, 1.35, 8), '#7b3f1d', -.3 + x, 1.15, -.1, 0, 0, .5);
+    },
+    g => { // the sky, showing off
+      const c = new T3.Group(); c.position.y = 1.55; g.add(c); g.userData.float = c;
+      ['#e6392f', '#f78f35', '#ffd23f', '#47a856', '#2f77d0'].forEach((k, i) => add(c, new T3.TorusGeometry(.85 - i * .09, .047, 10, 32, Math.PI), k, 0, 0, 0));
+      for (const s of [-1, 1]) for (const [x, y, r] of [[-.2, 0, .21], [.02, .1, .26], [.24, 0, .19]]) add(c, ball(r), '#ffffff', s * .66 + x, y - .04, .02);
+      add(g, cyl(.035, .035, 1.35, 8), '#d9d4c4', -.66, .67, 0); add(g, cyl(.035, .035, 1.35, 8), '#d9d4c4', .66, .67, 0);
+    },
+    g => { // the famous shoe
+      add(g, cyl(.85, .95, .3, 36), '#ffffff', 0, .15, 0); add(g, cyl(.8, .8, .04, 36), '#1f49c8', 0, .31, 0);
+      const s = new T3.Group(); s.position.set(0, .42, 0); s.scale.setScalar(.92); g.add(s);
+      add(s, extr(p => { p.moveTo(-.78, .1); p.lineTo(-.78, .78); p.quadraticCurveTo(-.62, .98, -.44, .82); p.quadraticCurveTo(-.28, .76, -.14, .92); p.quadraticCurveTo(.14, .5, .5, .44); p.quadraticCurveTo(.82, .38, .82, .1); }, .42), '#ff3d2e');
+      add(s, extr(p => { p.moveTo(-.84, -.06); p.lineTo(.86, -.06); p.quadraticCurveTo(.92, .1, .82, .12); p.lineTo(-.84, .12); }, .52), '#ffffff');
+      for (let i = 0; i < 3; i++) add(s, box(.05, .05, .5), '#ffffff', -.04 + i * .15, .85 - i * .13, 0);
+      for (const z of [-.27, .27]) add(s, box(.62, .08, .05), '#ffffff', -.12, .38, z, 0, 0, .42);
+    }
+  ];
+  const SPOTS = [[-1.55, 1.75], [0, -.1], [-2.6, -.35], [1.95, 1.2], [.2, 2.55], [-1.25, -2.15], [1.75, -1.45]];
+  const LAND = [['#5fbf5a', '#f6e3a8', '#4aa64a'], ['#ff8f7a', '#ffe9d2', '#e86a5a'], ['#57b8d9', '#f3f0e4', '#3c97bb']];
+  const islands = LAND.map((c, n) => {
+    const g = new T3.Group(); g.position.x = n * 26; scene.add(g);
+    const blob = (r, h, k) => { const s = new T3.Shape(), N = 40; for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, q = r * (1 + .05 * Math.sin(a * 3 + n * 2) + .035 * Math.sin(a * 5 + 1 + n)); s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } return new T3.ExtrudeGeometry(s, { depth: h, bevelEnabled: true, bevelSize: k, bevelThickness: k, bevelSegments: 4 }).rotateX(-Math.PI / 2); };
+    const foam = new T3.Mesh(blob(4.75, .01, .01), new T3.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .45 })); foam.position.y = -.62; g.add(foam);
+    add(g, blob(4.05, .3, .12), c[1], 0, -.56, 0); add(g, blob(3.65, .22, .12), c[0], 0, -.34, 0);
+    for (const [x, z, s] of [[-3.1, 1.15, .8], [3.1, -.1, 1], [-2.75, -1.75, 1.1], [.35, -2.9, .95], [2.75, 2.15, .7], [-.65, 3.2, .65]]) { const t = new T3.Group(); t.position.set(x, 0, z); t.scale.setScalar(s); g.add(t); add(t, cyl(.07, .1, .4, 10), '#8a5a35', 0, .2, 0); add(t, ball(.34), c[2], 0, .62, 0); add(t, ball(.22), c[0], .1, .9, .04); }
+    const marks = SPOTS.map(([x, z], q) => {
+      const m = new T3.Group(), k = n ? (q + n * 3) % 7 : q; m.position.set(SPOTS[k][0], 0, SPOTS[k][1]); m.scale.setScalar(.92);
+      m.rotation.y = Math.atan2(m.position.x, m.position.z) * .45; build[q](m); g.add(m);
+      const hit = new T3.Mesh(cyl(.85, .85, 2, 10), new T3.MeshBasicMaterial({ visible: false })); hit.position.y = 1; hit.userData.q = q; m.add(hit); m.userData.hit = hit;
+      m.userData.paint = n ? 1 : 0; m.userData.goal = n ? 1 : 0; m.userData.show = 1; m.userData.size = 1;
+      return m;
+    });
+    return { g, marks };
+  });
+  const pad = new T3.Mesh(new T3.RingGeometry(.62, .84, 40).rotateX(-Math.PI / 2), new T3.MeshBasicMaterial({ color: 0xffffff })); pad.position.set(SPOTS[6][0], .03, SPOTS[6][1]); islands[0].g.add(pad);
+
+  const paint = (m, t) => m.traverse(o => { if (o.isMesh && o.material.userData.c) o.material.color.copy(PLASTER).lerp(o.material.userData.c, t); });
+  islands[0].marks.forEach(m => paint(m, 0));
+
+  let cur = 0, camX = 0, spin = -.25, vel = 0, drag = null, night = 0, nightGoal = 0, on = true, last = 0, dirty = true, w = 0, h = 0;
+  const size = () => { w = canvas.clientWidth; h = canvas.clientHeight; if (!w || !h) return; ren.setSize(w, h, false); cam.aspect = w / h; const d = Math.max(17.6, 18.8 / Math.min(cam.aspect, 1.3)); cam.userData.d = d; cam.updateProjectionMatrix(); dirty = true; };
+  const ro = new ResizeObserver(size); ro.observe(canvas); size();
+  function frame(now) {
+    requestAnimationFrame(frame); if (!on || document.hidden || !w) { last = now; return; }
+    const dt = Math.min(.05, (now - last) / 1000); last = now; const still = calm.matches;
+    if (!drag) { if (!still) spin += dt * .13; if (Math.abs(vel) > .001) { spin += vel; vel *= .93; dirty = true; } }
+    const ease = still ? 1 : 1 - Math.exp(-dt * 5), nx = cur * 26; let moving = Math.abs(camX - nx) > .01 || Math.abs(night - nightGoal) > .01;
+    camX += (nx - camX) * ease; night += (nightGoal - night) * ease;
+    islands.forEach(({ marks }) => marks.forEach(m => { const u = m.userData;
+      if (u.paint !== u.goal) { u.paint = Math.abs(u.goal - u.paint) < .02 ? u.goal : u.paint + (u.goal - u.paint) * ease; paint(m, u.paint); u.pop = 1; moving = true; }
+      u.pop = (u.pop || 0) * (1 - ease); u.size += (u.show - u.size) * ease; if (Math.abs(u.show - u.size) > .005) moving = true;
+      m.scale.setScalar(Math.max(.001, .92 * u.size * (1 + .22 * Math.sin((u.pop || 0) * Math.PI)))); m.visible = u.size > .02;
+      if (u.float && !still) u.float.position.y = 1.55 + Math.sin(now / 900) * .06; }));
+    const s = still ? 1 : 1 + .1 * Math.sin(now / 260); pad.scale.set(s, 1, s);
+    if (still && !moving && !dirty && !drag) return; dirty = false;
+    islands.forEach((i, n) => { i.g.rotation.y = n === cur || Math.abs(camX - n * 26) < 13 ? spin : 0; });
+    const d = cam.userData.d; cam.position.set(camX, d * .56, d * .83); cam.lookAt(camX, .35, 0);
+    sun.position.set(camX - 7, 12, 7); sun.target.position.set(camX, 0, 0);
+    hemi.intensity = .72 - .12 * night; sun.intensity = .72 + .12 * night;
+    ren.render(scene, cam);
+  }
+  requestAnimationFrame(frame);
+  const ray = new T3.Raycaster(), pt = new T3.Vector2();
+  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, x0: e.clientX, y0: e.clientY }; vel = 0; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { if (!drag) return; vel = (e.clientX - drag.x) * .008; spin += vel; drag.x = e.clientX; dirty = true; });
+  const end = e => { const d = drag; drag = null; if (!d || e.type === 'pointercancel' || Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) return; vel = 0;
+    const r = canvas.getBoundingClientRect(); pt.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); ray.setFromCamera(pt, cam);
+    const hit = ray.intersectObjects(islands[cur].marks.map(m => m.userData.hit))[0]; if (hit) onTap(hit.object.userData.q); };
+  canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+  return {
+    set({ island = cur, done, open, night: nt }) { cur = island; if (nt != null) nightGoal = nt ? 1 : 0; const L = islands[0].marks; if (done) L.forEach((m, q) => { m.userData.show = done[q] ? 1 : 0; }); if (open != null) L.forEach(m => { m.userData.goal = open ? 1 : 0; }); pad.visible = !!done && !done[6]; dirty = true; },
+    reveal(q) { islands[0].marks[q].userData.goal = 1; dirty = true; },
+    snap() { islands[0].marks.forEach(m => { m.userData.size = m.userData.show; m.userData.paint = m.userData.goal; paint(m, m.userData.goal); }); night = nightGoal; dirty = true; },
+    run(v) { on = v; dirty = true; }
+  };
+}

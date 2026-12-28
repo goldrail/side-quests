@@ -1,0 +1,76 @@
+:root{color-scheme:light;--sun:#ffcf1f;--ink:#17190f;--red:#ff3d2e;--mute:#5d5a45;--paper:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#1f49c8;color:var(--ink);font:500 16px/1.4 Figtree,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:clamp(32px,7vw,110px);overflow:hidden}
+h1,h2,.big,#title{font-family:"Bagel Fat One",Figtree,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h2:focus,h1:focus{outline:0}p{margin:0}
+button,.btn{font:700 16px/1.1 Figtree,system-ui,sans-serif;color:inherit;border:0;background:none;cursor:pointer;min-height:48px;padding:0 18px;border-radius:16px;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+:focus-visible,.vh:focus-visible+*{outline:3px solid #1f49c8;outline-offset:2px}.night :focus-visible{outline-color:#fff}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;opacity:0}
+.row label:has(+.vh:focus-visible){outline:3px solid #1f49c8;outline-offset:2px}
+.main{background:var(--red);color:#1c0300}.soft{background:#ece9dc;color:var(--ink)}.link{text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.small{font-size:14px;color:var(--mute)}
+#about{display:none;color:#fff;max-width:330px}#about h1{font-size:60px}#about p{margin-top:18px;font-size:18px}
+#phone{position:relative;width:100%;height:100%;background:var(--sun);overflow:hidden;display:flex;flex-direction:column;transition:background .9s}
+#phone.night{background:#0b3a45}
+#home{flex:1;display:flex;flex-direction:column;min-height:0}
+.bar{display:flex;align-items:center;gap:12px;padding:16px 16px 0;position:relative;z-index:1}
+.bar>div:first-child{flex:1}#title{font-size:27px}#sub{font-size:14px}.night .bar{color:#fff}
+#lv{display:flex;align-items:center;gap:7px;background:var(--ink);color:#fff;border-radius:99px;padding:4px 13px 4px 4px;font-size:14px;font-weight:700;white-space:nowrap}
+#lv b{background:var(--red);color:#1c0300;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font:400 17px "Bagel Fat One",sans-serif}
+#stage{flex:1;position:relative;min-height:150px}
+#world{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#who{position:absolute;left:16px;top:12px;display:flex;gap:5px}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;flex:none}
+.av.out{background:none!important;color:var(--ink);border:2px dashed var(--ink)}.night .av.out{color:#fff;border-color:#fff}
+#prev,#nxt{position:absolute;top:50%;margin-top:-24px;width:48px;padding:0;background:#fff;border-radius:50%}#prev{left:10px}#nxt{right:10px}
+#days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:0 12px 10px}
+#days button{flex-direction:column;gap:3px;padding:0;font-size:13px;min-height:62px;border-radius:12px}
+#days span{width:100%;height:42px;border-radius:11px;display:grid;place-items:center;overflow:hidden;background:#fff}
+#days .sealed .ic{width:18px;color:#8b8874}#days .today span{background:none;border:2.5px dashed var(--ink)}
+#days .open{color:#fff}#days .open span{border:2.5px solid #fff}#days .seen span{opacity:.55}
+#days svg:not(.ic){width:100%;height:100%;display:block}
+#sheet{background:var(--paper);border-radius:26px 26px 0 0;padding:20px 18px 14px;display:grid;gap:10px}
+#sheet h2{font-size:28px}#sheet h2.q{font-size:32px}#sheet .top{margin-bottom:-6px}
+.row{display:flex;gap:8px;margin-top:4px}.row>.main{flex:1.5}.row>.soft{flex:1}.row>*{padding-inline:12px}
+.print{display:block;aspect-ratio:4/5;border:6px solid #fff;border-radius:6px;background:#fff;overflow:hidden;box-shadow:0 3px 0 rgba(0,0,0,.16)}
+.print svg,.print img{display:block;width:100%;height:100%;object-fit:cover}
+.proof{display:grid;grid-template-columns:104px 1fr;gap:16px;align-items:center}.proof .print{transform:rotate(-3deg)}
+label:not(.btn){font-weight:700;display:block;margin-bottom:5px}input#cap{width:100%;font:500 16px Figtree,sans-serif;color:var(--ink);background:#f4f2e8;border:2px solid #8b8874;border-radius:12px;height:48px;padding:0 12px;margin-bottom:6px}
+.lvl{display:flex;gap:14px;align-items:center}.big{width:66px;height:66px;border-radius:50%;background:var(--red);color:#1c0300;display:grid;place-items:center;font-size:40px;flex:none;animation:pop .5s cubic-bezier(.2,1.8,.4,1)}
+@keyframes pop{from{transform:scale(.3)}}
+.picks{display:grid;gap:7px}.picks button{background:var(--sun);justify-content:flex-start;text-align:left;padding:10px 15px;line-height:1.2}
+nav{display:grid;grid-template-columns:1fr 1fr;background:var(--paper);border-top:1.5px solid #ece9dc;padding:4px 18px 8px;position:relative;z-index:2}
+nav button{color:var(--mute);font-size:15px}nav [aria-current=page]{color:var(--ink)}nav [aria-current=page] .ic{color:#d4220f}
+#crew{position:absolute;inset:0 0 61px;background:var(--sun);overflow-y:auto;padding:22px 18px 24px;z-index:1}
+#crew h1{font-size:36px}#crew h2{font-size:23px;margin:24px 0 10px}#crew .row{margin:20px 0 10px}#crew .soft{background:#fff}#crew .small{color:var(--ink);margin-top:10px}
+.mine{background:var(--ink);color:#fff;border-radius:18px;padding:15px 17px;margin-top:16px;display:grid;gap:3px}.mine b{font-size:19px}.mine i{height:10px;background:#45473a;border-radius:9px;overflow:hidden;margin-top:7px}.mine em{display:block;height:100%;background:var(--red)}
+.board{list-style:none;margin:0;padding:0;background:#fff;border-radius:18px}.board li{display:flex;gap:12px;align-items:center;padding:12px 15px}.board li+li{border-top:1.5px solid #ece9dc}.board div{flex:1}.board strong{font-size:20px}.board small{font-size:13px}
+.dots{display:flex;gap:4px;margin-top:5px}.dots i{width:13px;height:13px;border-radius:4px;background:#e2dfd0}.dots .on{background:#0f8a5f}
+.cr{color:#b3200f;font-size:14px;white-space:nowrap}.cr .ic,.tag .ic{width:17px;height:17px;vertical-align:-3px;stroke:none}
+.over{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;padding:12px 0 16px;overflow-y:auto}
+.over header{display:flex;align-items:center;gap:12px;padding:0 14px}.icon{width:48px;padding:0;border-radius:50%;background:rgba(255,255,255,.16);flex:none}
+#view{background:#0b3a45;color:#fff}#view h2{font-size:30px;padding:16px 20px 12px}
+.seg{display:flex;background:rgba(255,255,255,.14);border-radius:16px;padding:3px;flex:1}.seg button{flex:1;padding:0 6px;min-height:44px;border-radius:13px;font-size:15px}.seg [aria-pressed=true]{background:#fff;color:var(--ink)}
+.reel{flex:1;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 12% 8px;scrollbar-width:none;min-height:300px;align-items:center}
+.reel figure{margin:0;flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;height:100%;max-height:510px}.reel .print{flex:1;aspect-ratio:auto;border-width:9px;min-height:0}
+.reel figcaption{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;align-items:center;padding-top:12px}.reel figcaption div{display:flex;justify-content:space-between;gap:8px}.reel figcaption span:not(.av){color:#b9d3d6;font-size:14px}.reel figcaption p{grid-column:1/-1;font-size:18px}
+.miss .print{display:grid;place-items:center;text-align:center;padding:24px;font:400 28px/1.1 "Bagel Fat One",sans-serif}.miss b{font-weight:400}
+#view footer{display:flex;align-items:center;gap:8px;padding:10px 14px 0}#count{font-size:15px;white-space:nowrap}#view footer .main{margin-left:auto;padding-inline:15px}
+#vote{background:var(--sun)}#vote .icon{background:#fff}.prog{display:flex;gap:5px;flex:1}.prog i{flex:1;height:9px;border-radius:9px;background:rgba(0,0,0,.16)}.prog .on{background:var(--ink)}
+#vote h2{font-size:40px;padding:26px 18px 18px}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:0 18px;margin-block:auto}.duel button{display:block;text-align:left;padding:0;border-radius:8px}.duel button:nth-child(1) .print{transform:rotate(-2deg)}.duel button:nth-child(2) .print{transform:rotate(2deg)}
+.duel button:active .print{transform:scale(.96)}.duel .who{display:flex;align-items:center;gap:8px;margin:14px 4px 6px;font-size:17px}.duel .c{display:block;font-weight:500;line-height:1.25;padding:0 4px;min-height:60px}
+#vote>.link{align-self:center;margin-top:auto}
+#recap{background:var(--red);padding:20px 16px;gap:14px}.card{display:flex;flex-direction:column;gap:12px;flex:1;color:#1c0300}#recap h2{font-size:38px}
+.hero{position:relative;flex:1;min-height:260px;display:grid;place-items:center}.hero .print{height:100%;max-height:430px;border-width:10px;max-width:100%;transform:rotate(-2deg)}.tag{position:absolute;bottom:2px;left:50%;transform:translateX(-50%) rotate(2deg);background:var(--sun);padding:10px 16px;border-radius:12px;white-space:nowrap;font-size:18px;display:flex;gap:8px;align-items:center}
+.cap{font-size:19px;font-weight:700;text-align:center}.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.strip .print{border-width:2px;border-radius:4px}.nums{display:flex;justify-content:space-between;font-size:15px}.nums b{font:400 24px "Bagel Fat One",sans-serif}#recap .row .main{background:var(--ink);color:#fff}#recap .row .soft{background:#fff}
+#drop{position:absolute;inset:auto 0 0;background:var(--red);color:#1c0300;z-index:3;padding:26px 20px 30px;min-height:210px;border-radius:26px 26px 0 0}#drop h2{font-size:54px}#dropq{font-size:20px;font-weight:700;margin-top:14px}
+#toast{position:absolute;left:50%;top:84px;transform:translate(-50%,-20px);background:var(--ink);color:#fff;padding:11px 17px;border-radius:14px;opacity:0;pointer-events:none;transition:.2s;z-index:6;font-weight:700;font-size:15px;width:max-content;max-width:86%}#toast.on{opacity:1;transform:translate(-50%,0)}
+.flat::after{content:"The 3D island needs WebGL. Use the days below.";position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px}
+@media(min-width:560px){#phone{width:404px;height:min(850px,calc(100% - 32px));border-radius:46px;border:9px solid var(--ink);flex:none}}
+@media(min-width:900px){#about{display:block}}
+@media(max-height:700px){#sheet h2.q{font-size:26px}#sheet{padding-top:14px;gap:7px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

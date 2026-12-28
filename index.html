@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Side quests</title>
+<meta name="claude:search" content="A playable phone app prototype where a friend group gets one silly real-life quest a day and proves it with a photo. Photos stay sealed until Sunday, then a yellow-sea 3D island fills with color and you swipe through how everyone did it, visit other crews, and pick which shot went harder. Similar to BeReal, Beli and daily photo challenge apps.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="about"><h1>Side quests</h1><p>One dumb real-life quest a day. Everyone proves it with a photo, and nobody sees anyone else’s until Sunday at 8.</p><p>It’s Sunday. You’re the one who hasn’t done today’s yet.</p></section>
+<main id="phone">
+  <div id="home">
+    <div class="bar"><div><div id="title">The Basement</div><div id="sub">Week 3</div></div><div id="lv"></div></div>
+    <div id="stage"><canvas id="world" aria-label="3D island with one landmark for each quest. The day buttons below open the same things."></canvas><div id="who" role="img"></div>
+      <button type="button" id="prev" data-a="prev" aria-label="Previous island" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="nxt" data-a="nxt" aria-label="Next island" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div id="days"></div>
+    <div id="sheet"></div>
+  </div>
+  <section id="crew" hidden></section>
+  <nav><button type="button" id="t-island" data-a="tab" data-t="island"><svg class="ic" viewBox="0 0 24 24"><path d="M3 18c3-4 6-5 9-5s6 1 9 5M12 13V6m0 0c-2-2-4-2-6 0m6 0c2-2 4-2 6 0"/></svg>Island</button><button type="button" id="t-crew" data-a="tab" data-t="crew"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.400"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.400 3.400 0 0 1 0 6.500M18 14.500c2.400.8 3.500 2.800 3.500 5.500"/></svg>Crew</button></nav>
+  <div id="drop" role="status" hidden><h2>It’s 8 PM</h2><p id="dropq">Everything’s opening</p></div>
+  <section id="view" class="over" hidden></section>
+  <section id="vote" class="over" hidden></section>
+  <section id="recap" class="over" hidden></section>
+  <div id="toast" role="status"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="shots.js"></script>
+<script src="island.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
