@@ -6,10 +6,10 @@
 
 Nothing to install. It runs in your browser, and you can add it to your phone's home screen like an app.
 
-Your crew gets the same quest every morning, like "hire an animal and give it a job title". You do it, take a photo or a short clip, edit it like a story and post it. Your crew sees it right away. On Sunday night you all vote on who went hardest that week.
+Your crew gets the same quest every morning, like "land a trick shot". You do it, take a photo or a short clip, edit it like a story and post it. Your crew sees it right away. On Sunday night you all vote on who went hardest that week.
 
 <p>
-  <img src="docs/images/quest.png" width="24%" alt="Today's quest, Make your shoe look famous, under a small 3D island">
+  <img src="docs/images/quest.png" width="24%" alt="Today's quest, Make your shoes look expensive, under a small 3D island">
   <img src="docs/images/editor.png" width="24%" alt="The editor, with text, a sticker and a neon drawing on a photo">
   <img src="docs/images/feed.png" width="24%" alt="The feed, with today's posts">
   <img src="docs/images/profile.png" width="24%" alt="A profile with a banner, a ring, stats and a calendar">
@@ -98,7 +98,7 @@ Plain HTML, CSS and JavaScript, with [three.js](https://threejs.org) for the isl
 |---|---|
 | `app.js` | Every screen |
 | `island.js` | The 3D island |
-| `quests.js` | The 84 quests and which day each one lands on |
+| `quests.js` | The 84 quests and which day each one lands on. `old-quests.js` keeps the first set, so older posts still show the right one |
 | `time.js`, `progress.js` | Weeks and time zones, then XP, bonuses, badges and streaks |
 | `cloud.js` | The real thing: login, friends, crews and photos |
 | `demo.js`, `shots.js` | The pretend crew and their pictures |
