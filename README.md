@@ -41,6 +41,7 @@ Your crew gets the same quest every morning, like "hire an animal and give it a 
 - **Leaderboard** for you and your friends, this week or all time
 - **Friends:** add people by username or link, and accept, decline, remove or block
 - **Crews:** up to 12 people, joined by invite link or from your friends list. You can be in more than one
+- **Solo mode:** no crew needed. You get the same daily quest, your own island and one quest swap a day, and on Sunday you pick your own best. Only you can see solo posts unless you share one with your campus
 - **Streaks:** every 7 days in a row saves you a day off, so one missed day doesn't end it
 - **XP:** 40 per quest, or 20 if you do it late. Some days hide a bonus of up to 40. Leveling up lets you pick tomorrow's quest for everyone, or write your own
 - **Hints that fit where you live:** a city, a suburb, a campus, the countryside or mostly at home. Nobody else can see your answer

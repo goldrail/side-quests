@@ -36,7 +36,7 @@ export async function clip(it, start, tell, { paint: art, still: pose, mute }, b
   if (blob.size > CLIP_MAX) { if (bits < 200000) throw new Error('big clip'); return clip(it, start, tell, { paint: art, still: pose, mute }, bits * .5); }
   return { blob: still, clip: blob };
 }
-export async function recapImage({ title, hero, name, cap, strip, foot }) {
+export async function recapImage({ title, hero, name, cap, strip, foot, tag = `${name} went hardest` }) {
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d'), body = 'Figtree, sans-serif';
   await document.fonts.load(`800 40px ${body}`).catch(() => {});
   const fit = (t, size, weight, most) => { do x.font = `${weight} ${size}px ${body}`; while (x.measureText(t).width > most && (size -= 2) > 18); };
@@ -44,7 +44,7 @@ export async function recapImage({ title, hero, name, cap, strip, foot }) {
   x.fillStyle = '#f5f6f4'; x.fillRect(0, 0, 1080, 1350); x.fillStyle = '#15191a'; x.textBaseline = 'alphabetic';
   fit(title, 64, 800, 960); x.fillText(title, 60, 112);
   await print(hero, 60, 156, 960, 880, 36);
-  fit(`${name} went hardest`, 44, 800, 700); const w = x.measureText(`${name} went hardest`).width + 72; x.fillStyle = '#f0442e'; x.beginPath(); x.roundRect(92, 920, w, 84, 42); x.fill(); x.fillStyle = '#fff'; x.fillText(`${name} went hardest`, 128, 977);
+  fit(tag, 44, 800, 700); const w = x.measureText(tag).width + 72; x.fillStyle = '#f0442e'; x.beginPath(); x.roundRect(92, 920, w, 84, 42); x.fill(); x.fillStyle = '#fff'; x.fillText(tag, 128, 977);
   x.fillStyle = '#15191a'; fit(cap, 36, 700, 960); x.fillText(cap, 60, 1094);
   const n = strip.length, sw = 126; for (let i = 0; i < n; i++) await print(strip[i], 60 + i * (sw + 13), 1124, sw, 150, 14);
   x.fillStyle = '#5f6868'; x.font = `600 28px ${body}`; x.fillText(foot, 60, 1320); return new Promise(r => c.toBlob(r, 'image/png'));

@@ -74,7 +74,7 @@ export async function start() {
   const watch = (what, use) => new Promise((ok, no) => { let live = false; stops.push(fb.onSnapshot(what, d => { use(d); if (!live) { live = true; ok(); } changed(); }, e => { console.error(e); if (!live) no(e); })); });
   try {
     await Promise.all([
-      watch(ref('users', uid()), d => { const u = d.data() || {}; Object.assign(S.me, { days: u.days || {}, used: num(u.used, 9999), sea: u.sea || 'tide', won: u.won || [], shared: u.shared || {}, place: String(u.place || ''), was: u.was || [] }); }),
+      watch(ref('users', uid()), d => { const u = d.data() || {}; Object.assign(S.me, { days: u.days || {}, used: num(u.used, 9999), sea: u.sea || 'tide', won: u.won || [], shared: u.shared || {}, solo: String(u.solo || ''), place: String(u.place || ''), was: u.was || [] }); }),
       watch(ref('passes', uid()), d => { const p = d.data(); if (!p) { shutCampus(); S.campus = null; } else if (S.campus?.id !== p.campus || S.campus.key !== p.key) { shutCampus(); S.campus = { id: p.campus, key: p.key, posts: null, people: null, fires: new Set(), moved: false }; } }),
       watch(ref('people', uid()), d => { if (d.exists()) { const p = clean(d.data()); Object.assign(S.me, p); S.people[uid()] = p; } else S.me.username = ''; }),
       watch(fb.query(sub('crews'), fb.where('members', 'array-contains', uid())), d => {
@@ -144,11 +144,13 @@ export const drop = id => fb.deleteDoc(linkTo(id));
 
 // ---- crews ----
 const mineCrew = cid => S.crews.find(c => c.id === cid);
-export async function makeCrew(name) {
+// Playing solo is a crew of one, so everything else works the same and friends can join later
+export const makeSolo = () => makeCrew('Just me', true);
+export async function makeCrew(name, solo = false) {
   const r = fb.doc(sub('crews')), b = fb.writeBatch(db);
   b.set(r, { name, owner: uid(), members: [uid()], invited: [], out: [], key: secret(), picks: {}, tz: TZ, made: dayKey(now(), TZ) });
   b.set(ref('cards', r.id), { name, tz: TZ, rivals: [] });
-  b.set(ref('users', uid()), { was: fb.arrayUnion(r.id) }, { merge: true });
+  b.set(ref('users', uid()), { was: fb.arrayUnion(r.id), ...(solo ? { solo: r.id } : {}) }, { merge: true });
   await b.commit(); return r.id;
 }
 export const cardOf = known;
@@ -172,10 +174,13 @@ export async function leave(cid) {
 export async function addRival(cid, other) { await fb.updateDoc(ref('cards', cid), { rivals: fb.arrayUnion(other) }); await known(cid); return known(other); }
 export async function dropRival(cid, other) { forget(other); await fb.updateDoc(ref('cards', cid), { rivals: fb.arrayRemove(other) }); await known(cid); }
 export async function pick(cid, date, id) { const b = fb.writeBatch(db); b.update(ref('crews', cid), { [`picks.${date}`]: id }); b.set(ref('users', uid()), { used: fb.increment(1) }, { merge: true }); await b.commit(); }
+// Swapping today's quest when you play solo. It doesn't use up a pick
+export const swap = (cid, date, id) => fb.updateDoc(ref('crews', cid), { [`picks.${date}`]: id });
 
 // ---- quests ----
-// Goes to every crew of yours that has this same quest that day
-const sameQuest = (cid, date) => { const w = weekNo(monday(date)), d = weekday(date), q = c => questFor(w, d, c.picks[date]).id, mine = q(mineCrew(cid)); return S.crews.filter(c => q(c) === mine && opensAt(monday(date), c.tz) > now() + 5000); };
+// Goes to every crew of yours that has this same quest that day. A solo post stays solo
+const alone = cid => cid === S.me.solo && mineCrew(cid)?.members.length === 1;
+const sameQuest = (cid, date) => { if (alone(cid)) return [mineCrew(cid)]; const w = weekNo(monday(date)), d = weekday(date), q = c => questFor(w, d, c.picks[date]).id, mine = q(mineCrew(cid)); return S.crews.filter(c => q(c) === mine && opensAt(monday(date), c.tz) > now() + 5000); };
 export async function post({ cid, date, blob, cap, late, clip }) {
   const bytes = async b => fb.Bytes.fromUint8Array(new Uint8Array(await b.arrayBuffer())), pic = await bytes(blob), film = clip && await bytes(clip), id = `${date}_${uid()}`, b = fb.writeBatch(db), when = stamp(now());
   for (const c of sameQuest(cid, date)) {
@@ -190,9 +195,9 @@ export async function post({ cid, date, blob, cap, late, clip }) {
   await b.commit(); rank(days);
 }
 export async function unpost(cid, date) {
-  const id = `${date}_${uid()}`, b = fb.writeBatch(db), days = { ...S.me.days }; delete days[date];
-  for (const c of sameQuest(cid, date)) { b.delete(ref('crews', c.id, 'done', id)); b.delete(ref('crews', c.id, 'photos', id)); b.delete(ref('crews', c.id, 'clips', id)); for (const n of S.notes[at(c.id, monday(date))] || []) if (n.post === id) b.delete(ref('crews', c.id, 'notes', n.id)); }
-  b.set(ref('users', uid()), { days: { [date]: fb.deleteField() } }, { merge: true }); b.update(ref('people', uid()), score(days));
+  const id = `${date}_${uid()}`, b = fb.writeBatch(db), days = { ...S.me.days }, went = sameQuest(cid, date), left = S.crews.some(c => !went.includes(c) && (S.done[at(c.id, monday(date))] || []).some(d => d.uid === uid() && d.date === date)); if (!left) delete days[date];
+  for (const c of went) { b.delete(ref('crews', c.id, 'done', id)); b.delete(ref('crews', c.id, 'photos', id)); b.delete(ref('crews', c.id, 'clips', id)); for (const n of S.notes[at(c.id, monday(date))] || []) if (n.post === id) b.delete(ref('crews', c.id, 'notes', n.id)); }
+  if (!left) b.set(ref('users', uid()), { days: { [date]: fb.deleteField() } }, { merge: true }); b.update(ref('people', uid()), score(days));
   await b.commit(); rank(days); if (S.me.shared[date]) await campusDrop(date);
 }
 // Fixes the words on something you posted this week
