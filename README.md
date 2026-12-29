@@ -26,7 +26,7 @@ Your crew gets the same quest every morning, picked for where you live. On a cam
 
 ## How a week goes
 
-1. **Monday to Sunday:** a new quest every day. They fit where your crew is: campus, city, suburb or small town. Over 170 schools have their own, about their real landmarks, traditions and rivals. Crews spread all over get ones that work anywhere. Each has a hint and an easy version for when you can't get there. Every day someone finishes adds a landmark to your crew's 3D island, in plain white.
+1. **Monday to Sunday:** a new quest every day. They fit where your crew is: campus, city, suburb or small town. 250 schools have their own, about their real landmarks, traditions and rivals. Crews spread all over get ones that work anywhere. Each has a hint and an easy version for when you can't get there. Every day someone finishes adds a landmark to your crew's 3D island, in plain white.
 2. **Sunday, 8 PM:** the island fills with color and the vote opens. Which went harder? You get a recap card to share.
 3. **Visit rivals:** crews that add each other can tour each other's islands and see what other people posted.
 

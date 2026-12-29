@@ -1232,7 +1232,7 @@ Climb up to Heritage Hall and show the view|East Campus hill counts double.
 Say Kalamazoo like it’s a magic word|Pull something out of a hat.
 Find the best goose at Goldsworth Pond|From far away. They remember faces.
 
-cmich|Central Michigan|Mount Pleasant, MI|cmich.edu|the loudest fan at Kelly Shorts Stadium|Western Michigan
+cmich|Central Michigan|Mount Pleasant, MI|cmich.edu|the loudest CMU fan|Western Michigan
 Find the seal at Warriner and walk around it|Better safe.
 Say Fire Up Chips over a bag of chips|Then share them.
 Look for the ghost in Warriner|Every campus has one. Point and whisper.
@@ -1252,4 +1252,515 @@ Get the clock tower at the exact hour|Put the time in the photo.
 Win something against Ferris|Rock paper scissors with anyone who goes there.
 Go to the ravines and name one tree|From the path.
 Show how strong the wind is|Lean on it.
+
+stevens|Stevens|Hoboken, NJ|stevens.edu|Attila the Duck|NJIT
+Get the best skyline shot from Castle Point|Manhattan’s right there. No excuses.
+Build something dumb and call it engineering|Tape and paper are fine.
+Find the best slice in Hoboken|Rate it out of 10 with your mouth full.
+Leave a duck somewhere on campus for someone|Drawn, rubber or folded.
+Take a photo that proves Hoboken beats New York|Pick your angle carefully.
+
+ithaca|Ithaca College|Ithaca, NY|ithaca.edu|the loudest Bomber fan|Cortland
+Pose like you’re about to jump in the fountain|Seniors get to do it for real.
+Get a photo of Cayuga Lake that looks fake|From up on South Hill if you can.
+Make a six second hype video for the Cortaca Jug|Treat any jug like the trophy.
+Report the weather like a Park student|Full anchor voice. Make up the wind speed.
+Film how steep your walk to class is|Tilting the camera is allowed.
+
+hofstra|Hofstra|Hempstead, NY|hofstra.edu|Kate and Willie Pride|Stony Brook
+Cross the Unispan like it’s a runway|Traffic below is your crowd.
+Find the best looking tree in the arboretum|The whole campus is one. Name your tree.
+Do one line of Shakespeare way too seriously|Hofstra has its own Globe stage. Earn it.
+Find something Dutch on campus|Tulips, a dorm name, orange anything.
+Get your best lion roar on video|Sound on.
+
+morgan|Morgan State|Baltimore, MD|morgan.edu|Benny the Bear|Howard
+Get a drum major pose exactly right|Lean back further.
+Wear orange and blue like it’s homecoming|Post the whole fit.
+Take an album cover outside the Murphy Fine Arts Center|Look away from the camera.
+Do six seconds of the band’s best dance break|Any song. Commit.
+Rate a chicken box like a food critic|Half and half on the side.
+
+southern|Southern|Baton Rouge, LA|subr.edu|Lacumba the Jaguar|Grambling
+Do your best Human Jukebox impression|Pick one instrument and go off.
+Get the river in a photo from the Bluff|Sunset wins.
+Strike a pose with the bronze jaguar|Match its face.
+Show your Bayou Classic fit|Blue and gold, whatever month it is.
+Post the best plate you had this week|Say who made it.
+
+jacksonstate|Jackson State|Jackson, MS|jsums.edu|Wavee Dave|Alcorn State
+Walk Gibbs Green Plaza like you own it|Film it from the front.
+Make the Sonic Boom’s entrance with no instruments|Mouth sounds only.
+Get your best tiger face in one take|Blue and white somewhere in it.
+Say “Thee I love” like you mean it|To a person, a plate or a building.
+Show your tailgate setup|One chair and a drink counts.
+
+pvamu|Prairie View|Prairie View, TX|pvamu.edu|the loudest PV Panther|Texas Southern
+Post your best fit from the Hill|Purple and gold gets extra respect.
+March across a room like the Marching Storm|High knees.
+Do a trail ride look with what you own|Boots, hat or just the walk.
+Find the widest open view around you|Prairie’s in the name.
+Learn six seconds of a dance line routine|Slow it down if you need to.
+
+odu|Old Dominion|Norfolk, VA|odu.edu|Big Blue|James Madison
+Pose with a lion on campus|Match its attitude.
+Stage a race down Kaufman Mall|Slow motion. Winner gets the caption.
+Get a photo with water and something navy|Norfolk makes this easy.
+Introduce a friend like it’s tipoff at the Ted|Full announcer voice.
+Find the best seat in the Webb Center|Defend it in one line.
+
+wlu|Washington and Lee|Lexington, VA|wlu.edu|a very polite General|VMI
+Say hi to ten people you walk past|Speaking is the tradition. Count who says it back.
+Get dressed for Fancy Dress in five minutes|Use only what’s in reach.
+Give a six second Mock Convention speech|Nominate a friend for president.
+Line up a photo with the Colonnade columns|Make it perfectly straight.
+Find the best porch in Lexington|Admire it from the sidewalk.
+
+usafa|Air Force|Colorado Springs, CO|usafa.edu|a falcon with somewhere to be|Navy
+Fold and throw a paper plane|Longest flight in the crew wins.
+Copy the angles of the Cadet Chapel|Arms up. Be the spire.
+Make your bed good enough for inspection|Post the corners.
+Get a photo with a ridiculous amount of sky|You’re at 7,000 feet. It’s easy.
+Do your best falcon landing|Off something low, like a curb.
+
+furman|Furman|Greenville, SC|furman.edu|the Paladin on his horse|Wofford
+Get the bell tower and its reflection in one shot|The lake does half the work.
+Make a swan or duck look famous|Zoom in. Don’t feed it.
+Sit still for one full minute at the Place of Peace|Post the view after.
+Live like Thoreau for ten minutes|No phone, then post what you noticed.
+Knight a friend|Use anything but a real sword.
+
+uab|UAB|Birmingham, AL|uab.edu|Blaze the Dragon|Troy
+Race something with wheels|UAB does it with hospital gurneys. A chair works.
+Breathe fire without any fire|Hot sauce, cold air, good acting.
+Get the best photo on the Campus Green|Lying in the grass is allowed.
+Play doctor and diagnose a friend’s outfit|Six seconds. Be gentle.
+Find the best plate on Southside|One word review.
+
+belmont|Belmont|Nashville, TN|belmont.edu|Bruiser the Bruin|Lipscomb
+Get a stranger’s song pick and sing six seconds of it|You’re in Nashville. Do it.
+Take your debut album cover at the Bell Tower|Name the album in the caption.
+Write a country chorus about your lunch|Two lines minimum.
+Take a photo that belongs in the Belmont Mansion|Dead serious face.
+Find someone carrying a guitar|Should take about a minute. Ask first.
+
+xavier|Xavier|Cincinnati, OH|xavier.edu|the Blue Blob|Cincinnati
+Turn yourself into the Blue Blob|Blankets help.
+Fight a friend with invisible swords|Musketeer rules. Someone has to lose.
+Get three people into an “all for one” photo|Hands in the middle.
+Hype up the Crosstown Shootout in six seconds|Any day of the year.
+Rate Cincinnati chili honestly|Say if you’re from here.
+
+ilstu|Illinois State|Normal, IL|ilstu.edu|Reggie Redbird|Bradley
+Prove you’re normal|You go to school in Normal. One photo.
+Try a circus trick on the ground|Gamma Phi Circus has been at it since 1929.
+Look for Ange Milner’s ghost in a library|Post your evidence.
+Name every tree you can on the Quad|It’s an arboretum. Guessing is fine.
+Catch a red bird on camera|A person in red counts.
+
+niu|NIU|DeKalb, IL|niu.edu|Victor E. Huskie|Illinois State
+Make Altgeld Hall look like a movie castle|Go low with the camera.
+Win a tug of war|Any rope, any opponent.
+Get a goose at the East Lagoon in frame|From far away. You know why.
+Find the best looking dog in DeKalb|Husky gets double respect.
+Take a photo that proves it’s flat here|No hills allowed in the shot.
+
+uwm|UW Milwaukee|Milwaukee, WI|uwm.edu|Pounce Panther|Marquette
+Find the best thing in the Union|Food, seat or person you know.
+Get Lake Michigan looking like the ocean|Crop out anything that gives it away.
+Rate cheese curds by the squeak|Film the squeak.
+Pounce on something|Couch, leaf pile, snow. Not a person.
+Show how you’re surviving the wind|Hair is evidence.
+
+stthomas|St. Thomas|St. Paul, MN|stthomas.edu|Tommie the Tomcat|St. John’s
+Pick your house on Summit Avenue|From the sidewalk. Say what you’d change.
+Walk through the Arches like it’s graduation|Look back once.
+Get a cat to pose with something purple|A drawing of one counts.
+Find the coziest corner of the student center|Prove it with a photo.
+Give Minneapolis one compliment from St. Paul|It’s hard. Do it anyway.
+
+carleton|Carleton|Northfield, MN|carleton.edu|a knight losing at frisbee|St. Olaf
+Hide a friend’s stuffed animal like it’s Schiller|Send one clue. Give it back.
+Leave a flower for somebody|Friday Flowers, any day.
+Throw a frisbee and make the catch look hard|Dive if the ground’s soft.
+Let out a finals week scream|Into a pillow if it’s late.
+Get a photo at the Hill of Three Oaks|Any three trees work too.
+
+slu|Saint Louis|St. Louis, MO|slu.edu|the Billiken|Dayton
+Rub something for good luck like it’s the Billiken|Say what you’re wishing for.
+Explain what a Billiken is to someone new|Film their face.
+Pose like one of the statues on campus|There’s plenty. Pick a weird one.
+Defend toasted ravioli or Provel|You have to pick a side.
+Get the clock tower at a good time|Your birthday as a time wins.
+
+missouristate|Missouri State|Springfield, MO|missouristate.edu|Boomer the Bear|Southern Illinois
+Face off with the bronze bear|Closest match wins.
+Play the carillon in the air|Big arms. It’s bells.
+Rate Springfield style cashew chicken|It was invented here.
+Get the fountain in a photo like it’s Vegas|Spray and all.
+Find bear paws around campus|Three in one post.
+
+creighton|Creighton|Omaha, NE|creighton.edu|Billy Bluejay|Nebraska
+Spot a real blue jay|Someone in a Creighton hoodie also counts.
+Hit a deep three like it’s a sold out arena|Laundry into the basket works.
+Take a photo that makes Omaha look huge|Downtown’s close.
+Get your best bird walk on video|Head movement matters.
+Find the best view down the campus mall|The church has to be in it.
+
+northerniowa|Northern Iowa|Cedar Falls, IA|uni.edu|TC Panther|Drake
+Make the UNI Dome look like a spaceship|Someone should look scared.
+Get the Campanile in a photo in a new way|No straight on shots.
+Hit a buzzer beater|Any hoop. Remember Kansas in 2010.
+Start a new tradition and do it once|Explain the rules in the caption.
+Explain why it’s called UNI|To someone who didn’t ask.
+
+wichitastate|Wichita State|Wichita, KS|wichita.edu|WuShock|Kansas State
+Make your hair look like WuShock’s|Wheat energy.
+Find Millie the millipede|She’s a sculpture on campus. Any big bug works too.
+Choose a sculpture and become it|There are dozens outside.
+Tell someone what a shocker really is|It’s about harvesting wheat.
+Take flight for one photo|Jump shot. It’s the Air Capital.
+
+ndsu|North Dakota State|Fargo, ND|ndsu.edu|Thundar the bison|North Dakota
+Do your bison horns in a weird place|Hands up, pinkies and all.
+Show how many layers you’re wearing|One at a time or all at once.
+Find something green and yellow that isn’t NDSU|Lunch counts.
+Do your best Fargo accent|“Oh yah.” You know the one.
+Make noise like you’re in the Fargodome|Quiet place, silent scream.
+
+und|North Dakota|Grand Forks, ND|und.edu|a very confident hawk|North Dakota State
+Score a hockey goal without ice|Celebrate like it’s the Ralph.
+Land a plane with only hand signals|UND trains pilots. Guide a friend in.
+Get a photo that feels as cold as it is|No thermometer needed.
+Spot the best art on campus|Say what it’s really about.
+Find the prettiest bit of the English Coulee|Any creek will do if you’re away.
+
+utulsa|Tulsa|Tulsa, OK|utulsa.edu|Gus T.|Oklahoma State
+Act out a hurricane in Oklahoma|It’s golden. Somebody hold the camera steady.
+Get McFarlin Library glowing|Sunset does it.
+Find the best Art Deco in Tulsa|Copy its shape with your arms.
+Walk against an imaginary storm|Full lean.
+Frame downtown from the U|Best skyline photo wins.
+
+northtexas|North Texas|Denton, TX|unt.edu|Scrappy the Eagle|SMU
+Throw the eagle talons somewhere odd|Thumb and two fingers, bent.
+Play six seconds of jazz on something that isn’t an instrument|Denton will understand.
+Wear all the green you own|Be mean about it.
+Spot the albino squirrel|A normal squirrel gets half credit.
+Eat something vegan and guess what’s in it|Maple Street Hall style.
+
+txst|Texas State|San Marcos, TX|txstate.edu|Boko the Bobcat|UTSA
+Pose like the Fighting Stallions|Two people. Dramatic.
+Show how you’d jump in the river after graduation|Dry land version is fine.
+Count the stairs on your walk today|This campus is all hills. Post the number.
+Find the best spot at Sewell Park|Turtles raise the score.
+Do your best bobcat stare|Don’t blink for six seconds.
+
+utd|UT Dallas|Richardson, TX|utdallas.edu|Temoc|UT Arlington
+Do a Whoosh with someone who isn’t ready|Film the reaction.
+Win a chess game in one move|Rules are optional. Look smug.
+Write something on a rock|Paper on a rock works away from the Spirit Rocks.
+Say your friends’ names backwards|Temoc started it.
+Make the reflecting pools look like another planet|Tilt the camera.
+
+utsa|UTSA|San Antonio, TX|utsa.edu|Rowdy the Roadrunner|Texas State
+Get a Birds Up from someone you don’t know|Ask nicely.
+Run like a roadrunner|Legs fast, top half still.
+Find shade like you’re under the Sombrilla|Post where you’re hiding.
+Decorate something with wheels|Golf cart parade rules.
+Rate a breakfast taco|Say where. This matters here.
+
+utep|UTEP|El Paso, TX|utep.edu|Paydirt Pete|New Mexico State
+Hold up a pickaxe for something small you won|The hand sign counts.
+Make people think you’re in Bhutan|The buildings are already doing it.
+Stand in front of the Franklins like a postcard|Look like you climbed them.
+Strike gold|Find anything shiny and lose your mind.
+Post an El Paso sunset or beat one|No filter.
+
+unm|New Mexico|Albuquerque, NM|unm.edu|Lobo Louie|New Mexico State
+Answer red or green|Show the plate as proof.
+Get a duck at the Duck Pond to look at you|Eye contact or it doesn’t count.
+Howl somewhere you probably shouldn’t|Not the library.
+Post a Frontier sweet roll or a rival for it|Butter visible.
+Catch the Sandias turning pink|Any mountain or wall at sunset works.
+
+nau|Northern Arizona|Flagstaff, AZ|nau.edu|Louie the Lumberjack|Arizona
+Dress like a lumberjack with what you have|Flannel is a strong start.
+Yell “timber” and fall onto something soft|Slow motion.
+Get the Peaks in a photo|Bonus respect for snow.
+Smell a ponderosa pine and say what it smells like|Vanilla or butterscotch?
+Prove to someone that Arizona gets snow|One photo.
+
+unlv|UNLV|Las Vegas, NV|unlv.edu|a slot machine paying out|Nevada
+Pose like the giant Flashlight|Stand straight. Shine.
+Paint something red in one photo|The Fremont Cannon goes to the winner.
+Get a Vegas photo with no casino in it|Harder than it sounds.
+Put on a six second show|Residency announced in the caption.
+Find the best shade on campus|It’s a desert. Respect the spot.
+
+unr|Nevada|Reno, NV|unr.edu|Alphie the wolf|UNLV
+Find the prettiest angle of the Quad|The old trees help.
+Paint something blue in one photo|Like you just won the cannon.
+Howl from the highest place you can safely reach|A stair counts.
+Dig for silver|Coins, foil and jewelry all count.
+Make a neon sign with your name on it|Marker and paper. Reno font.
+
+usu|Utah State|Logan, UT|usu.edu|Big Blue the bull|Utah
+Eat Aggie Ice Cream and pick the best flavor|Any ice cream if you’re away.
+Do “I believe that we will win” alone|Full volume or full whisper.
+Get Old Main’s tower in a photo|The lit up A counts most.
+Show the Howl costume you’d wear today|Made in two minutes.
+Post something from Logan Canyon or something that could be|Trees, rocks, water.
+
+boisestate|Boise State|Boise, ID|boisestate.edu|Buster Bronco|Idaho
+Find something bluer than the Blue|Hold it up and compare.
+Run a trick play|Statue of Liberty if you know it.
+Catch the Boise River looking good|Greenbelt walkers welcome.
+Say Boise the right way|No Z. Then correct somebody.
+Eat a potato in a new way|You’re in Idaho.
+
+uidaho|Idaho|Moscow, ID|uidaho.edu|Joe Vandal|Boise State
+Say hello to everyone you pass for two minutes|Hello Walk rules. Count the replies.
+Take a photo that confuses people about which Moscow|Dress for it.
+Get the Admin Building through the trees|It’s the shot everyone wants.
+Make the Kibbie Dome out of something|Half a potato is perfect.
+Give a campus tree a first and last name|Introduce it in the caption.
+
+montanastate|Montana State|Bozeman, MT|montana.edu|Champ the Bobcat|Montana
+Tell the Montana Hall cow story|They say someone got a cow up there.
+Pose like a T. rex from the Museum of the Rockies|Tiny arms.
+Find the M on the mountain|Or make one with your body.
+Take the most Bozeman photo possible|Dog, truck, puffer jacket.
+Do your best cat vs bear stare down|Cat side.
+
+umontana|Montana|Missoula, MT|umontana.edu|Monte the bear|Montana State
+Match the grizzly statue on the Oval|Stand tall.
+Hike to the M or stack one out of stuff|Post the view either way.
+Scare off an imaginary bear|Big arms, loud voice.
+Get the Clark Fork in a photo|A puddle works if you’re away.
+Lie down in the Oval and post what you see|Sky counts.
+
+uwyo|Wyoming|Laramie, WY|uwyo.edu|Cowboy Joe the pony|Colorado State
+Feed Rexy a pinecone, or pretend to|He’s the T. rex. It’s for luck on exams.
+Hold your hat like it’s windy|It is windy.
+Cross Prexy’s Pasture like a cowboy|Slow. Thumbs in belt loops.
+Take a photo with nobody in it for miles|Laramie can do it.
+Brag about the elevation|7,220 feet. Breathe heavy.
+
+du|Denver|Denver, CO|du.edu|a pioneer with a hockey stick|Colorado College
+Get a gold roof in a photo|The Ritchie Center’s tower is the obvious one.
+Call a hockey goal like it’s the final|DU has plenty of titles to practice on.
+Get the mountains and a building in one shot|Classic DU.
+Dress for four seasons at once|Denver weather training.
+Look through something like it’s a telescope|Chamberlin Observatory is down the street.
+
+mines|Colorado School of Mines|Golden, CO|mines.edu|Blaster the Burro|Colorado
+Carry a rock up something|First years take theirs to the M.
+Float something made of cardboard|Sink or tub is fine.
+Get the glowing M on camera|Night shot.
+Decorate a hard hat|Any hat will do.
+Find the best rock near you|Give it a name and a grade.
+
+sdsu|San Diego State|San Diego, CA|sdsu.edu|the loudest fan in the Show|San Diego
+Get Hepner Hall’s arches in a photo|Everyone has this shot. Do it better.
+Find a turtle at the Turtle Pond|Name it.
+Dress up for a game like you’re in the Show|Props required.
+Do “I believe that we will win” somewhere quiet|San Diego State fans made it famous.
+Prove it’s a beach day|Weather is no excuse.
+
+calpoly|Cal Poly|San Luis Obispo, CA|calpoly.edu|Musty the Mustang|UC Santa Barbara
+Design a building in thirty seconds|Send it to the Architecture Graveyard.
+Find the P on the hill|Or make a P with your body.
+Learn by doing something you’re bad at|Post attempt number one.
+Rate a tri tip sandwich|Farmers’ market if it’s Thursday.
+Lean like the pines in the arboretum|Everyone in frame has to lean.
+
+csulb|Long Beach State|Long Beach, CA|csulb.edu|Elbee the Shark|Cal State Fullerton
+Make the Pyramid look like it’s in Egypt|Crop carefully.
+Say “Go Beach” to someone and get one back|On camera.
+Find a koi with a personality|The Japanese Garden has options.
+Do a shark fin across campus|Hand on head. Music optional.
+Get the bluest thing in Long Beach|The Pyramid is hard to beat.
+
+fullerton|Cal State Fullerton|Fullerton, CA|fullerton.edu|Tuffy the Titan|Long Beach State
+Walk like an elephant for six seconds|Trunk included.
+Hit a home run with a fake bat|Titans baseball standards.
+Show your parking spot journey|Everyone will relate.
+Find the best nap spot in the TSU|Test it.
+Take one photo that could be a Disneyland ad|It’s ten minutes away.
+
+sjsu|San José State|San José, CA|sjsu.edu|Sammy Spartan|Fresno State
+Get Tower Hall looking ancient|Ivy helps.
+Visit the Victory Salute statue and learn one fact|Share it in the caption.
+Throw your Spartan hand sign|Make the background good.
+Pitch a terrible startup in six seconds|It’s Silicon Valley. Someone will fund it.
+Make a Spartan helmet out of anything|Wear it.
+
+sacstate|Sacramento State|Sacramento, CA|csus.edu|Herky the Hornet|UC Davis
+Cross the Guy West Bridge like it’s the Golden Gate|Tourist poses.
+Do “Stingers Up” with a friend|Pinkies.
+Find the best tree on campus|There are thousands.
+Buzz past someone with a straight face|Film it.
+Get the river in a photo|Water or a glass of it.
+
+fresnostate|Fresno State|Fresno, CA|fresnostate.edu|Victor E. Bulldog|San José State
+Eat Fresno State corn, or any corn, like a champ|Speed counts.
+Show us your grumpiest bulldog face|Lower jaw out.
+Paint a V on something|For the Valley. Paper is fine.
+Show the farmiest thing near you|Tractor, tomato, cow.
+Find a dog and get its autograph|A paw print photo works.
+
+cpp|Cal Poly Pomona|Pomona, CA|cpp.edu|Billy Bronco|Cal State Fullerton
+Build a Rose Parade float for your desk|Snacks and flowers.
+Make friends with a horse|Toy, statue or real. Campus has real ones.
+Get the hill letters in a photo|Or spell CPP with your friends.
+Find the calmest spot in the Japanese Garden|Ten seconds of quiet.
+Say which Cal Poly you go to|Look tired of being asked.
+
+scu|Santa Clara|Santa Clara, CA|scu.edu|Bucky Bronco|Stanford
+Get the Mission with no people in it|Early or patient.
+Walk down Palm Drive like you’re in a music video|One take.
+Find the best rose in the Mission Gardens|Look, don’t pick.
+Ride an invisible bronco|Eight seconds.
+Say hi to someone napping outside|Quietly. Or just join them.
+
+lmu|LMU|Los Angeles, CA|lmu.edu|Iggy the Lion|Pepperdine
+Get the ocean from the Bluff|Sunset if you can wait.
+Look like you live in the Hollywood sign|LMU has big letters too.
+Roll down Sunken Garden or something like it|Grass stains prove it.
+Film a movie trailer about your walk to class|Film school’s right there.
+Roar at a plane|LAX sends plenty.
+
+pepperdine|Pepperdine|Malibu, CA|pepperdine.edu|Willie the Wave|LMU
+Do your best wave|Hand or ocean. Willie did both.
+Take a photo that makes everyone jealous of your campus|This takes no effort. Try anyway.
+Surf something that isn’t a surfboard|Skateboard, rug, bed.
+Find a deer on the lawn|Any animal hanging around counts.
+Look like you’re late to class in Malibu|Hill behind you, coffee in hand.
+
+usandiego|San Diego|San Diego, CA|sandiego.edu|Diego Torero|San Diego State
+Get a photo that looks like Spain|Blue dome in it if you’re there.
+Bullfight a towel|Nobody plays the bull too hard.
+Count palm trees until you hit twenty|Post the best one.
+Explain to someone which San Diego school you go to|Film their guess.
+Find the best view from the hill|Bay, canyon or both.
+
+chapman|Chapman|Orange, CA|chapman.edu|Pete the Panther|Occidental
+Direct a one shot movie|Six seconds, one take, a twist.
+Yell “action” and see who starts acting|Dodge College would.
+Pose like one of the busts around campus|Shoulders up only.
+Find the oldest thing for sale in Old Towne Orange|Say what you’d pay.
+Get splashed or look like it|Attallah Piazza has the fountains.
+
+gonzaga|Gonzaga|Spokane, WA|gonzaga.edu|Spike the Bulldog|Washington
+Sing with Bing|There’s a Bing Crosby statue. Give him a duet.
+Do the Zombie Nation arms alone|The Kennel would be proud.
+Rate your tent skills|Blanket forts count.
+Get both church spires in one photo|Go wide or go far.
+Explain how to say Gonzaga|Zag, not Zog.
+
+wwu|Western Washington|Bellingham, WA|wwu.edu|Victor E. Viking|Washington
+Play hide and seek with a sculpture|Western has them all over campus.
+Make Red Square rain look like a mood|Umbrellas are for tourists.
+Get the bay in a photo|From Sehome Hill if you’re up for it.
+Row a boat that isn’t there|Viking crew. More people is better.
+Find the greenest thing around|Moss is winning.
+
+pdx|Portland State|Portland, OR|pdx.edu|a Viking on a bike|Oregon
+Find the best thing at the farmers’ market|Saturdays in the Park Blocks. Any snack counts.
+Take the most Portland photo possible|You know what that means.
+Pet a dog in the Park Blocks|Ask the owner.
+Ride the streetcar one stop like it’s a big trip|Pack a bag.
+Post a poster you’d actually go to|Or draw one for a band that isn’t real.
+
+hawaii|Hawaii|Honolulu, HI|hawaii.edu|a rainbow showing off|San Diego State
+Find a rainbow|Mānoa makes this easy. Hose in the sun works too.
+Throw a shaka with someone new|Ask them how their day is.
+Rate a plate lunch|Two scoops rice.
+Sit in the Japanese Garden and spot a koi|Say what it’s thinking.
+Get rained on and look fine about it|Mānoa mist. It passes.
+
+williams|Williams|Williamstown, MA|williams.edu|Ephelia the Purple Cow|Amherst
+Sit with the giant eyes|Louise Bourgeois made them. Have a staring contest.
+Celebrate Mountain Day whenever you want|Cider, donuts, a hill.
+Turn something into a purple cow|Marker is fine.
+Write one impossible trivia question|Ask your crew. No looking it up.
+Find the best mountain view in the Berkshires|Out a window counts.
+
+amherst|Amherst|Amherst, MA|amherst.edu|a mammoth in a tiny room|Williams
+Hide something and leave a clue|Sabrina the statue got stolen for decades.
+Stand next to the mammoth skeleton for scale|Next to anything huge is fine.
+Write a four line poem like Emily Dickinson|Strange capital letters.
+Do your loudest mammoth noise|Nobody knows what’s right.
+Find the best view from Memorial Hill|Mountains, sunset, quiet.
+
+swarthmore|Swarthmore|Swarthmore, PA|swarthmore.edu|Phineas the Phoenix|Haverford
+Sit in a chair way too big for you|The big Adirondack on Parrish Beach is the one.
+Find a tree with a name tag|It’s an arboretum. Say hi to it by name.
+Come back to life like a phoenix|Start on the floor. Make it dramatic.
+Give a speech in an empty amphitheater|Two sentences. The trees are listening.
+Show how much work you have in one photo|Swatties know.
+
+wellesley|Wellesley|Wellesley, MA|wellesley.edu|a Scream Tunnel regular|MIT
+Cheer for someone like it’s Marathon Monday|Any jogger. Keep it kind.
+Roll a hoop|Or anything round. Winner gets the glory.
+Get Lake Waban being pretty|Morning works best.
+Make a sign for a runner|One line. Make them laugh.
+Take a photo of the best lamp on campus|There are some real contenders.
+
+middlebury|Middlebury|Middlebury, VT|middlebury.edu|a panther on skis|Williams
+Ski without skis|Socks on a floor.
+Catch a frisbee like the dog statue|Mouth optional.
+Strut with a cane|Everybody gets Painter’s cane at graduation.
+Order something in another language|Language school rules. No English.
+Get Old Stone Row looking old|Black and white helps.
+
+colgate|Colgate|Hamilton, NY|colgate.edu|a Raider with good teeth|Cornell
+Find thirteens|Three in one day. It’s the lucky number.
+Climb the Hill and film the last ten steps|Any hill. Honest breathing.
+Get your best toothpaste smile|You’ve heard the joke. Own it.
+Offer someone thirteen of something|Chips, compliments, high fives.
+Get the chapel’s gold dome in a photo|Snow makes it better.
+
+vassar|Vassar|Poughkeepsie, NY|vassar.edu|a very busy brewer|Skidmore
+Hug a big tree|The old ones by the library have seen things.
+Make the library look like a cathedral|It almost is.
+Dress up for no reason|Vassar will allow it.
+Brew something|Tea counts. Matthew Vassar did beer.
+Carry a daisy chain of anything|Flowers, straws, paper clips.
+
+smith|Smith|Northampton, MA|smith.edu|a bear at Friday tea|Mount Holyoke
+Host a proper tea|Pinkies up. Any drink.
+Build a shrine to something small|One house has rubber ducks.
+Find a ghost in your building|Post the spookiest hallway.
+Get Paradise Pond living up to its name|Best reflection wins.
+Find the weirdest plant in the greenhouse|Any plant with attitude.
+
+wesleyan|Wesleyan|Middletown, CT|wesleyan.edu|a cardinal who makes films|Amherst
+Steal something harmless and hide it well|Douglas Cannon rules. Give it back.
+Sit on Foss Hill, or any hill, and do nothing|Ten minutes. Post the view.
+Do a scene from a film you just made up|Black and white.
+Start a band in six seconds|Name, sound, drama.
+Count the columns on College Row|Or stand like one.
+
+pomona|Pomona|Claremont, CA|pomona.edu|Cecil the Sagehen|Claremont McKenna
+Find a 47|It’s everywhere once you look.
+Dress for skiing and the beach at once|Ski Beach Day rules.
+Write a message like it’s for Walker Wall|Paper is fine. Make it kind.
+Chirp|That’s the whole quest. Commit to it.
+Get Mt. Baldy with a palm tree in front|Any tree and any hill if you’re away.
+
+bowdoin|Bowdoin|Brunswick, ME|bowdoin.edu|a polar bear at lunch|Colby
+Show the best thing you ate today|Bowdoin brags about its food. Compete.
+Make a lobster out of your hands|Claws up.
+Reach the North Pole|Peary went to Bowdoin. Your freezer counts.
+Stand like the polar bear statue|Slow and heavy.
+Get a pine tree and the sky in one shot|It’s Maine. Look up.
+
+providence|Providence|Providence, RI|providence.edu|Friar Dom|URI
+Let out a Civ Scream|For whatever you’re studying.
+Find a dalmatian, or put spots on something|For Huxley.
+Rate a coffee milk|It’s the state drink.
+Get Harkins Hall looking important|Go low.
+Yell “Go Friars” until someone answers|Two tries max.
 `;
