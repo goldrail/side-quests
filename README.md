@@ -26,16 +26,16 @@ Your crew gets the same quest every morning, like "land a trick shot". You do it
 
 ## How a week goes
 
-1. **Monday to Sunday:** a new quest every day. There are 84 of them, and all of them work anywhere. Each has a hint and an easy version you can do from a chair. Every day someone finishes adds a landmark to your crew's 3D island, in plain white.
+1. **Monday to Sunday:** a new quest every day. They fit where your crew is: campus, city, suburb or small town, plus a set just for UMich. Crews spread all over get ones that work anywhere. Each has a hint and an easy version for when you can't get there. Every day someone finishes adds a landmark to your crew's 3D island, in plain white.
 2. **Sunday, 8 PM:** the island fills with color and the vote opens. Which went harder? You get a recap card to share.
-3. **Visit rivals:** crews that add each other can tour each other's islands and see the same quests done by different people.
+3. **Visit rivals:** crews that add each other can tour each other's islands and see what other people posted.
 
 ## What's in it
 
 - **The editor:** move, zoom, turn and flip your photo or clip, add text in five fonts, stickers and drawings, and change it with nine filters and seven adjustments. It has undo, and it works with touch, a mouse or a keyboard
 - **Clips:** pick the best 6 seconds of any video
 - **Feed:** everyone's posts, newest first, with likes and comments
-- **Campuses:** prove you go to a school with its Google account, then see how everyone there did the same quest, climb the campus leaderboard and find people to add. Works for schools that use Google accounts
+- **Campuses:** prove you go to a school with its Google account, then see what everyone there is posting, climb the campus leaderboard and find people to add. Works for schools that use Google accounts
 - **Profiles:** a banner, a ring, a title and a bio, with your stats, badges, recent posts and a calendar of your last 18 weeks
 - **Things to unlock:** 12 banners, 9 rings, 13 titles and 9 sea colors, from finishing quests, keeping streaks, leveling up and winning weeks
 - **Leaderboard** for you and your friends, this week or all time
@@ -98,7 +98,7 @@ Plain HTML, CSS and JavaScript, with [three.js](https://threejs.org) for the isl
 |---|---|
 | `app.js` | Every screen |
 | `island.js` | The 3D island |
-| `quests.js` | The 84 quests and which day each one lands on. `old-quests.js` keeps the first set, so older posts still show the right one |
+| `quests.js` | The quests for each place and which day each one lands on. `old-quests.js` keeps the earlier sets, so older posts still show the right one |
 | `time.js`, `progress.js` | Weeks and time zones, then XP, bonuses, badges and streaks |
 | `cloud.js` | The real thing: login, friends, crews and photos |
 | `demo.js`, `shots.js` | The pretend crew and their pictures |

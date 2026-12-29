@@ -4,7 +4,7 @@ import { blank, at, changed, now, SKEW } from './state.js';
 import { TZ, dayKey, addDays, monday, weekday, weekNo, instant, opensAt } from './time.js';
 import { calendar } from './looks.js';
 import { streak, weekXp } from './progress.js';
-import { questFor } from './quests.js';
+import { crewSpot, questFor } from './quests.js';
 
 const KEY = 'side-quests-demo-3', CID = 'basement', SOLO = 'justme';
 const PEOPLE = { me: ['You', 'you', 0], nia: ['Nia', 'nia_b', 1, 640, 9], kai: ['Kai', 'kaiwashere', 2, 600, 6], theo: ['Theo', 'theo', 3, 480, 0], juno: ['Juno', 'junebug', 4, 560, 3], priya: ['Priya', 'priya_k', 5, 720, 12], marco: ['Marco', 'marcopolo', 6, 440, 2], lena: ['Lena', 'lena', 7, 520, 4], dev: ['Dev', 'devdevdev', 1, 480, 5], sol: ['Sol', 'soleil', 3, 800, 21], maya: ['Maya', 'maya', 5, 200, 2] };
@@ -27,7 +27,7 @@ const CAMPUS = [['sol', [6, 5], 6, 'Statue of me, by me', 31, 24], ['lena', [6, 
 export let S = blank();
 const mon = monday(dayKey(Date.now(), TZ)), day = i => addDays(mon, i), K = at(CID, mon);
 let D; // what you've changed in the demo
-const fresh = () => ({ mon, skipped: false, extra: {}, gone: [], links: { nia: 'friends', kai: 'friends', priya: 'friends', maya: 'asked' }, votes: [], likes: [], hypes: [], place: '', wear: {}, picks: {}, used: 3, sea: 'tide', profile: null, invited: [], name: 'The Basement', out: [], kept: null, campus: null, shared: {}, fires: [], hidden: [], notes: null, solo: false, swaps: {} });
+const fresh = () => ({ mon, skipped: false, extra: {}, gone: [], links: { nia: 'friends', kai: 'friends', priya: 'friends', maya: 'asked' }, votes: [], likes: [], hypes: [], place: '', spot: {}, wear: {}, picks: {}, used: 3, sea: 'tide', profile: null, invited: [], name: 'The Basement', out: [], kept: null, campus: null, shared: {}, fires: [], hidden: [], notes: null, solo: false, swaps: {} });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch {} build(); };
 const photo = (cid, q, [who, v, cap, h = 15, m = 0]) => ({ id: `${day(q)}_${who}`, cid, uid: who, date: day(q), cap, at: instant(day(q), h, TZ) + m * 6e4, art: [q, v] });
 
@@ -41,8 +41,8 @@ function build() {
   const all = WEEK.flatMap((l, q) => l.map(x => photo(CID, q, x))).filter(p => !D.gone.includes(p.id)).concat(Object.values(D.extra));
   for (const p of all) if (p.uid === 'me') days[p.date] = p.late ? .5 : 1;
   S.me = { uid: 'me', name: 'You', username: 'you', color: 0, ...profile, days, used: D.used, sea: D.sea, place: D.place || '', won: ['demo'] }; { const s = streak(days, day(6)); Object.assign(S.people.me, profile, { banner: 'hills', ring: 'laurel', title: 'three', bio: 'here for the quests' }, D.wear, { total: s.total, best: s.best, wins: 1, cal: calendar(days, day(6)), day: day(6), since: day(-31) }); }
-  S.crews = D.kept === 'left' ? [] : [{ id: CID, name: D.name, owner: 'me', members: ['me', 'nia', 'kai', 'theo', 'juno'].filter(m => !D.out.includes(m)), invited: D.invited, key: 'demo', picks: { ...Object.fromEntries(WEEK.map((_, q) => [day(q), `${q}-12`])), ...D.picks }, tz: TZ, made: mon }];
-  if (D.solo) S.crews.push({ id: SOLO, name: 'Just me', owner: 'me', members: ['me'], invited: [], key: 'demo', picks: { ...Object.fromEntries(WEEK.map((_, q) => [day(q), `${q}-12`])), ...D.swaps }, tz: TZ, made: mon });
+  S.crews = D.kept === 'left' ? [] : [{ id: CID, name: D.name, owner: 'me', members: ['me', 'nia', 'kai', 'theo', 'juno'].filter(m => !D.out.includes(m)), invited: D.invited, key: 'demo', picks: { ...Object.fromEntries(WEEK.map((_, q) => [day(q), `${q}-12`])), ...D.picks }, place: D.spot?.[CID] || { [mon]: crewSpot(D.place) || 'mix' }, tz: TZ, made: mon }];
+  if (D.solo) S.crews.push({ id: SOLO, name: 'Just me', owner: 'me', members: ['me'], invited: [], key: 'demo', picks: { ...Object.fromEntries(WEEK.map((_, q) => [day(q), `${q}-12`])), ...D.swaps }, place: D.spot?.[SOLO] || (D.place ? { [mon]: D.place } : {}), tz: TZ, made: mon });
   S.links = Object.entries(D.links).map(([uid, s]) => ({ uid, status: s === 'sent' ? 'asked' : s, mine: s === 'sent' || s === 'blocked' }));
   S.cards = { [CID]: { name: D.name, tz: TZ, rivals: Object.keys(RIVALS) }, ...Object.fromEntries(Object.entries(RIVALS).map(([k, [name]]) => [k, { name, tz: TZ, rivals: [CID] }])) };
   const group = all.filter(p => p.cid !== SOLO); S.done = { [K]: group.map(p => ({ uid: p.uid, date: p.date, late: !!p.late, at: p.at })) }; S.photos = { [K]: group };
@@ -71,6 +71,7 @@ export const won = async () => {};
 export async function recap(cid, date, cap) { const id = `${date}_me`, p = await mine(cid, date); D.gone = D.gone.concat(id); D.extra[id] = { ...p, cap }; save(); }
 export async function setSea(k) { D.sea = k; save(); }
 export async function setPlace(k) { D.place = k; save(); }
+export async function setSpot(cid, date, spot) { D.spot = { ...D.spot, [cid]: { ...D.spot?.[cid], [date]: spot } }; save(); }
 const link = async (id, s) => { if (s) D.links[id] = s; else delete D.links[id]; save(); };
 export const ask = id => link(id, 'sent'), accept = id => link(id, 'friends'), block = id => link(id, 'blocked'), drop = id => link(id);
 export async function makeSolo() { D.solo = true; save(); return SOLO; }

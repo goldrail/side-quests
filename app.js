@@ -3,7 +3,7 @@ import * as cloud from './cloud.js';
 import * as demo from './demo.js';
 import { onChange, changed, at, now } from './state.js';
 import { TZ, dayKey, addDays, weekday, monday, weekNo, opensAt, instant, clock, niceDate, left } from './time.js';
-import { DAYS, PLACES, OWN, questFor, choices } from './quests.js';
+import { DAYS, PLACES, SPOTS, SCHOOLS, OWN, crewSpot, placeName, placeOn, questOn, choices } from './quests.js';
 import { XP, LATE_XP, SEAS, bonus, worth, xpOf, weekXp, badges, level, streak } from './progress.js';
 import { shot } from './shots.js';
 import { createIsland } from './island.js';
@@ -18,7 +18,7 @@ const mq = matchMedia('(prefers-reduced-motion: reduce)'), SITE = location.origi
 const keep = { get: k => { try { return localStorage.getItem('sq-' + k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem('sq-' + k) : localStorage.setItem('sq-' + k, v); } catch {} } };
 // Settings that belong to this device: on unless you turned them off
 const likes = k => keep.get('off-' + k) !== '1', calm = { get matches() { return mq.matches || keep.get('motion') === 'less'; } }, buzz = p => { if (likes('buzz')) navigator.vibrate?.(p); };
-let api = null, editor = null, rack = 'banner', tab = 'island', crewId = keep.get('crew'), place = null, week = null, draft = null, view = null, game = null, isle = null, busy = false, timers = [], easier = '', board = 'week', feedMax = 25, side = 'crew', campusTab = 'posts', campusMax = 20, talk = null, swapped = false, askedPlace = false;
+let api = null, editor = null, rack = 'banner', tab = 'island', crewId = keep.get('crew'), place = null, week = null, draft = null, view = null, game = null, isle = null, busy = false, timers = [], easier = '', board = 'week', feedMax = 25, side = 'crew', campusTab = 'posts', campusMax = 20, talk = null, swapped = false, askedPlace = false, askedSpot = false;
 const S = () => (api || demo).S;
 
 // ---- small pieces ----
@@ -49,13 +49,13 @@ const thisWeek = c => monday(today(c));
 function weekOf(c, mon) {
   const st = S(), k = at(c.id, mon), no = weekNo(mon), opens = opensAt(mon, c.tz), t = today(c), done = st.done[k] || [];
   return { mon, k, no, opens, open: now() >= opens, n: no - weekNo(monday(c.made)) + 1, photos: st.photos[k], votes: st.votes[k] || [], likes: st.likes[k] || [], hypes: st.hypes[k] || [], notes: st.notes[k] || [],
-    days: DAYS.map((_, i) => { const date = addDays(mon, i), by = done.filter(d => d.date === date); return { i, date, q: questFor(no, i, c.picks?.[date]), by: by.map(d => d.uid), late: by.filter(d => d.late).map(d => d.uid), mine: by.some(d => d.uid === st.me.uid), when: date < t ? 'past' : date === t ? 'today' : 'later' }; }) };
+    days: DAYS.map((_, i) => { const date = addDays(mon, i), by = done.filter(d => d.date === date); return { i, date, q: questOn(c, date), by: by.map(d => d.uid), late: by.filter(d => d.late).map(d => d.uid), mine: by.some(d => d.uid === st.me.uid), when: date < t ? 'past' : date === t ? 'today' : 'later' }; }) };
 }
 const shown = () => { const c = crew(); if (!c) return null; const first = monday(c.made); if (!week || week < first || week > thisWeek(c)) week = thisWeek(c); return weekOf(c, week); };
 const lastOpened = c => { const t = thisWeek(c), w = weekOf(c, t); if (w.open) return w; const p = addDays(t, -7); return p >= monday(c.made) ? weekOf(c, p) : null; };
 const picksLeft = () => Math.max(0, lvl().n - 1 - S().me.used);
 const xpNow = () => xpOf(S().me.days, S().me.uid);
-const hint = q => (easier === q.id ? `Easy version: ${q.easy}` : S().me.place === 'home' ? `${q.tip} At home: ${q.easy}` : `${q.tip}${q.near[S().me.place] ? ` ${q.near[S().me.place]}` : ''}`);
+const hint = q => (easier === q.id ? `Easy version: ${q.easy}` : S().me.place === 'home' ? `${q.tip} At home: ${q.easy}` : q.tip);
 const lvl = () => level(xpNow());
 function tally(w) { const wins = {}; for (const v of w.votes) for (const id of v.wins) wins[id] = (wins[id] || 0) + 1; for (const l of w.likes) wins[l.photo] = (wins[l.photo] || 0) + .1; return (w.photos || []).filter(p => wins[p.id] >= 1).sort((a, b) => wins[b.id] - wins[a.id]); }
 
@@ -73,7 +73,7 @@ function quests(c, w) {
       ${can ? `<div class="line"><span>You earned a pick. Choose tomorrow’s quest for everyone</span>${btn('picker', 'Pick', 'soft sm')}</div>` : ''}${extra}${st.kind === 'demo' ? `<div class="line"><span>Demo only: jump to the Sunday vote</span>${btn('skip', 'Skip to 8 PM', 'soft sm')}</div>` : ''}`;
   }
   const end = Math.min(w.opens, instant(addDays(d.date, 1), 0, c.tz));
-  return `${nudged.length ? `<p class="nudge">${esc([...new Set(nudged.map(n => called(n.from)))].join(' and '))} nudged you</p>` : ''}<p class="small top"><span>${niceDate(d.date, { weekday: 'long' })}, ${XP} XP</span><span>${left(end - now())} left</span></p><h2 tabindex="-1" class="q">${esc(d.q.text)}</h2><p>${esc(hint(d.q))}</p>
+  return `${nudged.length ? `<p class="nudge">${esc([...new Set(nudged.map(n => called(n.from)))].join(' and '))} nudged you</p>` : ''}<p class="small top"><span>${niceDate(d.date, { weekday: 'long' })}, ${d.q.from ? `${esc(d.q.from)} quest, ` : ''}${XP} XP</span><span>${left(end - now())} left</span></p><h2 tabindex="-1" class="q">${esc(d.q.text)}</h2><p>${esc(hint(d.q))}</p>
     ${adders(d.i)}<p class="small">${solo(c) ? 'Just you, no pressure.' : others.length ? `${esc(others.slice(0, 3).map(called).join(', '))}${others.length > 3 ? ` and ${others.length - 3} more` : ''} already posted.` : 'Nobody’s posted yet. Go first.'}${others.length && (w.photos || []).some(p => p.date === d.date) ? ` ${btn('day', 'See what they did', 'link in', `data-id="${d.i}"`)}` : ''}</p>${btn('easier', easier === d.q.id ? 'Show the full version' : 'Can’t do this one? Make it easier', 'link')}${solo(c) && (st.kind === 'demo' ? !swapped : !c.picks?.[d.date]) ? btn('swapask', 'Swap for a different quest', 'link') : ''}${extra}`;
 }
 const any = () => (canClip() ? 'image/*,video/*' : 'image/*'), pickFile = (i, icon, text, c, x) => `<label class="btn ${c}">${ic(icon)}${text}<input type="file" ${x} data-file="${i}" class="vh"></label>`;
@@ -83,10 +83,10 @@ function draftPanel(w) {
   return `<p class="small top"><span>${DAYS[d.i]}${d.when === 'past' ? `, late, ${LATE_XP} XP` : ''}</span></p><h2 tabindex="-1">${esc(d.q.text)}</h2><p>${esc(hint(d.q))}</p>${adders(d.i)}${btn('cancel', d.when === 'past' ? 'Back to today' : 'Never mind', 'link')}`;
 }
 function opened(c, w) {
-  if (place) { const r = S().cards[place], n = (S().photos[at(place, rivalWeek(place))] || []).length; return `<h2 tabindex="-1">${esc(r.name)}</h2><p>${n ? `Same quests, different people. They got ${plural(n, 'photo')} in this week.` : 'Nothing from them this week.'}</p><div class="row">${btn('home', 'Back to our island', 'main')}</div>`; }
+  if (place) { const r = S().cards[place], n = (S().photos[at(place, rivalWeek(place))] || []).length; return `<h2 tabindex="-1">${esc(r.name)}</h2><p>${n ? `Their quests can be different from yours. They got ${plural(n, 'photo')} in this week.` : 'Nothing from them this week.'}</p><div class="row">${btn('home', 'Back to our island', 'main')}</div>`; }
   const ph = w.photos, top = tally(w)[0], voted = w.votes.some(v => v.uid === S().me.uid), others = (ph || []).filter(p => p.uid !== S().me.uid).length, cur = w.mon === thisWeek(c);
   if (solo(c) && ph?.length) return `<h2 tabindex="-1">${voted && top ? 'Your best of the week' : `Week ${w.n} is done`}</h2><p>${voted && top ? `${esc(top.cap || w.days.find(d => d.date === top.date).q.text)}. ` : ''}You did ${plural(ph.length, 'quest')}. ${voted ? 'New ones start Monday.' : ph.length > 1 ? 'Tap the island to look back, then pick your favorite.' : 'Tap the island to look back.'}</p><div class="row">${voted ? btn('recap', 'See the recap', 'main') : ph.length > 1 ? btn('vote', 'Pick your best', 'main') : ''}${btn('tour', 'Look back', 'soft')}</div>${cur ? '' : btn('now', 'Go to this week', 'link')}`;
-  const nextUp = cur ? `Monday’s quest: ${questFor(w.no + 1, 0, c.picks?.[addDays(w.mon, 7)]).text}.` : '';
+  const nextUp = cur ? `Monday’s quest: ${questOn(c, addDays(w.mon, 7)).text}.` : '';
   if (!ph) return `<h2 tabindex="-1">Week ${w.n}</h2><p>Getting everyone’s photos…</p>`;
   if (!ph.length) return `<h2 tabindex="-1">Week ${w.n} was quiet</h2><p>Nobody did a quest that week. ${esc(nextUp)}</p>${cur ? '' : `<div class="row">${btn('now', 'Go to this week', 'main')}</div>`}`;
   return `<h2 tabindex="-1">${voted && top ? `${esc(called(top.uid))} went hardest` : `Week ${w.n} is done`}</h2><p>${voted ? `${plural(w.votes.length, 'person')}`.replace('persons', 'people') + ` voted so far. ${esc(nextUp)}` : `${plural(ph.length, 'photo')} from ${plural(new Set(ph.map(p => p.uid)).size, 'person').replace('persons', 'people')}. Tap anything on the island to see everyone’s version, then vote.`}</p>
@@ -108,14 +108,16 @@ function crewPage(c, w) {
     <h2>${w.mon === thisWeek(c) ? 'This week' : `Week ${w.n}`}</h2><ul class="list board">${rows.map(r => `<li>${facing(r.id)}<div><b>${esc(called(r.id))}${voted && won === r.id ? ` <span class="cr">${ic('crown')}went hardest</span>` : ''}</b><span class="dots" role="img" aria-label="${r.days.filter(Boolean).length} of 7 quests">${r.days.map(x => `<i class="${x}"></i>`).join('')}</span></div><strong>${r.xp}<small> XP</small></strong>${mine && r.id !== st.me.uid ? btn('kickask', ic('x'), 'icon', `data-id="${esc(r.id)}" aria-label="Remove ${esc(called(r.id))}"`) : ''}</li>`).join('')}</ul>
     ${past.length ? `<h2>Past islands</h2><div class="chips">${past.map(m => btn('go', `Week ${weekNo(m) - weekNo(first) + 1}<small>${niceDate(m)}</small>`, '', `data-week="${m}"`)).join('')}</div>` : ''}
     <h2>Rival crews</h2><p>Once the week ends on Sunday you can visit each other’s islands. Both crews have to add each other.</p>${rv.length ? `<ul class="list">${rv.map(r => { const k = st.cards[r], ok = k?.rivals.includes(c.id); return `<li><div><b>${esc(k?.name || 'A crew')}</b><small>${ok ? 'You can see each other’s islands' : 'Waiting for them to add you back'}</small></div>${btn('unrival', ic('x'), 'icon', `data-id="${esc(r)}" aria-label="Remove ${esc(k?.name || 'crew')}"`)}</li>`; }).join('')}</ul>` : ''}<div class="row">${btn('rivallink', 'Copy our rival link', 'soft')}${rv.length < 3 ? btn('rivalask', 'Add a rival', 'soft') : ''}</div>
-    <h2>Crew settings</h2><div class="row wrap">${btn('renameask', 'Rename', 'soft')}${btn('newkey', 'Reset invite link', 'soft')}${btn('leaveask', 'Leave crew', 'soft')}</div>`;
+    <h2>Crew settings</h2><div class="sets">${spotRow(c)}</div><div class="row wrap">${btn('renameask', 'Rename', 'soft')}${btn('newkey', 'Reset invite link', 'soft')}${btn('leaveask', 'Leave crew', 'soft')}</div>`;
 }
+const spotRow = c => { const k = placeOn(c, '9999'); return rowOf('spotask', solo(c) ? 'Where you are' : 'Where your crew is', k ? `${placeName(k)}. Quests are picked to match` : 'Get quests made for where you live'); };
 function soloPage(c, w) {
   const st = S(), past = [], first = monday(c.made); for (let m = addDays(thisWeek(c), -7); m >= first && past.length < 30; m = addDays(m, -7)) past.push(m);
   return `<h1 tabindex="-1">Playing solo</h1><p>Your own island and your own streak. Only you see what you post, unless you share it with your campus.</p>
     <h2>${w.mon === thisWeek(c) ? 'This week' : `Week ${w.n}`}</h2><ul class="list board"><li>${facing(st.me.uid)}<div><b>${plural(w.days.filter(d => d.mine).length, 'quest')}</b><span class="dots" role="img" aria-label="${w.days.filter(d => d.mine).length} of 7 quests">${w.days.map(d => `<i class="${d.mine ? (d.late.length ? 'half' : 'on') : ''}"></i>`).join('')}</span></div></li></ul>
     ${past.length ? `<h2>Past islands</h2><div class="chips">${past.map(m => btn('go', `Week ${weekNo(m) - weekNo(first) + 1}<small>${niceDate(m)}</small>`, '', `data-week="${m}"`)).join('')}</div>` : ''}
-    <h2>Find people</h2><div class="sets">${rowOf('tocampus', st.campus ? `See ${esc(campusName(st.campus.id))}` : 'Join your campus', 'Everyone there gets the same quests')}${rowOf('newcrew', 'Start a crew', 'Do quests with friends. You can keep your solo island too')}${rowOf('joinask', 'I have a link', 'Join somebody’s crew')}${st.crews.length > 1 ? rowOf('crews', 'Switch crew', '') : ''}</div>
+    <h2>Your quests</h2><div class="sets">${spotRow(c)}</div>
+    <h2>Find people</h2><div class="sets">${rowOf('tocampus', st.campus ? `See ${esc(campusName(st.campus.id))}` : 'Join your campus', 'See what everyone there is posting')}${rowOf('newcrew', 'Start a crew', 'Do quests with friends. You can keep your solo island too')}${rowOf('joinask', 'I have a link', 'Join somebody’s crew')}${st.crews.length > 1 ? rowOf('crews', 'Switch crew', '') : ''}</div>
     <div class="row wrap">${btn('leaveask', 'Stop playing solo', 'soft')}</div>`;
 }
 function friendsPage() {
@@ -203,11 +205,11 @@ const youPage = () => `<div class="tools2">${btn('settings', ic('gear'), 'icon',
 const swap = (k, title, text, on) => `<label class="set"><div><b>${title}</b>${text ? `<small>${text}</small>` : ''}</div><input type="checkbox" role="switch" data-set="${k}" ${on ? 'checked' : ''}></label>`;
 const rowOf = (a, title, text, end = ic('r')) => `<button type="button" class="set" data-a="${a}"><div><b>${title}</b>${text ? `<small>${text}</small>` : ''}</div>${end}</button>`;
 function settingsPage() {
-  const st = S(), look = keep.get('look') || 'auto', total = Object.keys(st.me.days).length, blocked = st.links.filter(x => x.status === 'blocked' && x.mine), demoing = st.kind === 'demo', where = PLACES.find(([k]) => k === st.me.place);
+  const st = S(), look = keep.get('look') || 'auto', total = Object.keys(st.me.days).length, blocked = st.links.filter(x => x.status === 'blocked' && x.mine), demoing = st.kind === 'demo';
   return `<div class="back">${btn('tab', ic('l'), 'icon', 'data-k="you" aria-label="Back to your profile"')}<h1 tabindex="-1">Settings</h1></div>
     <h2>Look</h2><div class="seg" role="group" aria-label="Light or dark">${[['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([k, t]) => btn('look', t, '', `data-k="${k}" aria-pressed="${look === k}"`)).join('')}</div>
     <p class="lab">Sea color</p><div class="seas">${SEAS.map(([n, k, name]) => `<button type="button" data-a="sea" data-k="${k}" data-need="${total < n ? n : ''}" aria-pressed="${(st.me.sea || 'tide') === k}"><i data-sea="${k}">${total < n ? ic('lock') : (st.me.sea || 'tide') === k ? ic('check') : ''}</i><span>${name}</span></button>`).join('')}</div>
-    <h2>Posting</h2><div class="sets">${swap('copy', 'Save a copy of my photos', 'Downloads the finished version when you post', keep.get('copy') === '1')}${swap('quiet', 'Start videos muted', '', keep.get('quiet') === '1')}${rowOf('whereask', 'Where you are', where ? `${where[1]}. Only used for your hints` : 'Picks better hints for you')}</div>
+    <h2>Posting</h2><div class="sets">${swap('copy', 'Save a copy of my photos', 'Downloads the finished version when you post', keep.get('copy') === '1')}${swap('quiet', 'Start videos muted', '', keep.get('quiet') === '1')}${rowOf('whereask', 'Where you are', S().me.place ? `${placeName(S().me.place)}. Picks quests for your own crews` : 'Get quests that fit where you live')}</div>
     <h2>Feel</h2><div class="sets">${swap('party', 'Confetti', 'When you finish a quest', likes('party'))}${'vibrate' in navigator && isPhone ? swap('buzz', 'Vibration', '', likes('buzz')) : ''}${swap('motion', 'Less movement', 'Stops the island spinning and most animations', calm.matches)}</div>
     <h2>Campus</h2><div class="sets">${st.campus ? rowOf('campusout', `Leave ${esc(campusName(st.campus.id))}`, 'Takes down what you shared there') : rowOf('campusask', 'Join your campus', 'With your school Google account')}</div>
     <h2>Reminders</h2><div class="sets">${rowOf('remind', 'Daily reminder', 'Adds it to your calendar')}${rowOf('install', 'Put it on your home screen', 'Opens like an app')}</div>
@@ -231,7 +233,7 @@ function welcome() {
 }
 const newColor = Math.random() * COLORS.length | 0;
 const profileForm = () => { const m = S().me, mine = m.username ? m.color : newColor; return `<form id="profile"><label for="p-name">Name</label><input id="p-name" maxlength="24" autocomplete="given-name" required value="${esc(m.name === 'You' ? '' : m.name)}"><label for="p-user">Username</label><input id="p-user" maxlength="15" autocomplete="off" autocapitalize="none" spellcheck="false" required value="${esc(m.username)}" placeholder="3 to 15 letters, numbers or _"><p id="p-no" class="small" role="status"></p>${m.username ? `<label for="p-bio">Bio</label><input id="p-bio" maxlength="80" autocomplete="off" value="${esc(who(m.uid).bio)}" placeholder="Something short">` : ''}<fieldset><legend>Color</legend>${COLORS.map((c, i) => `<label class="dot" style="--c:${c}"><input type="radio" name="color" value="${i}" ${i === mine ? 'checked' : ''} class="vh"><span></span><b class="vh">Color ${i + 1}</b></label>`).join('')}</fieldset><button class="main">Save</button></form>`; };
-const hello = () => `<h2 tabindex="-1">Who’s playing?</h2><p>Everyone gets the same quest every day. Do it with a crew of friends, or on your own.</p><div class="row">${btn('newcrew', 'Start a crew', 'main')}${btn('playsolo', 'Play solo', 'soft')}</div>${btn('joinask', 'I have a link', 'link')}`;
+const hello = () => `<h2 tabindex="-1">Who’s playing?</h2><p>One quest a day, picked for where you live. Do it with a crew of friends, or on your own.</p><div class="row">${btn('newcrew', 'Start a crew', 'main')}${btn('playsolo', 'Play solo', 'soft')}</div>${btn('joinask', 'I have a link', 'link')}`;
 
 // ---- drawing ----
 const typing = el => el && el.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'file';
@@ -306,7 +308,7 @@ function drawView() {
   const cards = list.map(p => { const fans = w.likes.filter(l => l.photo === p.id), on = fans.some(l => l.uid === st.me.uid); return `<figure><div class="print">${film(p)}</div><figcaption>${facing(p.uid)}<div><b>${esc(called(p.uid))}</b><span>${ours ? clock(p.at) : esc(st.cards[p.cid]?.name)}</span></div>${ours ? (p.uid === st.me.uid ? btn('manage', ic('dots'), 'icon', `data-date="${p.date}" data-cid="${esc(p.cid)}" aria-label="Edit your post"`) : '') + chatBtn(p.cid, w.mon, p.id) + btn('like', `${ic('fire')}<span>${fans.length || ''}</span>`, `like ${on ? 'on' : ''}`, `data-id="${esc(p.id)}" aria-pressed="${on}" aria-label="Goes hard, ${fans.length}"`) : ''}<p>${esc(p.cap) || '&nbsp;'}</p></figcaption></figure>`; })
     .concat(miss.map(m => `<figure class="miss"><div class="print" style="--c:${COLORS[who(m).color]}"><b>${esc(called(m))} ${d.when === 'past' || w.open ? 'skipped this one' : 'hasn’t posted yet'}</b></div><figcaption>${face(m)}<div><b>${esc(called(m))}</b><span>${d.when === 'past' || w.open ? '0 XP' : 'Still time'}</span></div><p>&nbsp;</p></figcaption></figure>`));
   const nextDay = w.days.slice(view.i + 1).find(x => (ours ? w.photos : rs.flatMap(r => st.photos[at(r, w.mon)] || [])).some(p => p.date === x.date)), can = w.open && !w.votes.some(v => v.uid === st.me.uid) && pool(w).length > 1, alone = solo(c);
-  layer('view', `<header>${btn('close', ic('x'), 'icon', 'aria-label="Close"')}${rs.length && w.open ? `<div class="seg">${btn('side', 'Our crew', '', `data-k="crew" aria-pressed="${ours}"`)}${btn('side', 'Rivals', '', `data-k="rivals" aria-pressed="${!ours}"`)}</div>` : `<b>${niceDate(d.date, { weekday: 'long' })}</b>`}</header><h2 tabindex="-1">${esc(d.q.text)}</h2>${cards.length ? `<div class="reel" id="reel" tabindex="0" role="group" aria-label="${plural(cards.length, 'photo')}, scroll sideways">${cards.join('')}</div>` : '<div class="reel"><p>Nobody did this one.</p></div>'}
+  layer('view', `<header>${btn('close', ic('x'), 'icon', 'aria-label="Close"')}${rs.length && w.open ? `<div class="seg">${btn('side', 'Our crew', '', `data-k="crew" aria-pressed="${ours}"`)}${btn('side', 'Rivals', '', `data-k="rivals" aria-pressed="${!ours}"`)}</div>` : `<b>${niceDate(d.date, { weekday: 'long' })}</b>`}</header><h2 tabindex="-1">${ours ? esc(d.q.text) : `Rivals on ${niceDate(d.date, { weekday: 'long' })}`}</h2>${cards.length ? `<div class="reel" id="reel" tabindex="0" role="group" aria-label="${plural(cards.length, 'photo')}, scroll sideways">${cards.join('')}</div>` : '<div class="reel"><p>Nobody did this one.</p></div>'}
     <footer>${btn('slide', ic('l'), 'icon', 'data-k="-1" aria-label="Previous photo"')}<span id="count">1 of ${cards.length}</span>${btn('slide', ic('r'), 'icon', 'data-k="1" aria-label="Next photo"')}${!w.open && !d.mine && d.when !== 'later' ? btn('addyours', 'Add yours', 'main', `data-id="${d.i}"`) : nextDay ? btn('viewday', `${DAYS[nextDay.i]}’s quest`, 'main', `data-id="${nextDay.i}"`) : can ? btn('vote', alone ? 'Pick your best' : 'Go vote', 'main') : btn('close', 'Done', 'main')}</footer>`);
   const reel = $('#reel'); if (!reel) return; const mid = f => f.offsetLeft + f.offsetWidth / 2;
   reel.onscroll = () => { const m = reel.scrollLeft + reel.offsetLeft + reel.clientWidth / 2, f = [...reel.children]; view.n = f.reduce((b, x, i) => (Math.abs(mid(x) - m) < Math.abs(mid(f[b]) - m) ? i : b), 0); $('#count').textContent = `${view.n + 1} of ${f.length}`; };
@@ -412,12 +414,19 @@ function confetti(n) {
   const bits = Array.from({ length: n }, (_, i) => ({ x: W / 2 + (Math.random() - .5) * 120, y: H * .55, vx: (Math.random() - .5) * Math.min(W, 900) * 1.5, vy: -H * (.7 + Math.random() * .8), r: Math.random() * 6, s: 6 + Math.random() * 7, c: ['#f0442e', '#f2cf4a', '#3d9be0', '#3fae6d', '#f3a6b8', '#fff'][i % 6] })); let last = performance.now(), age = 0;
   const step = t => { const dt = Math.min(.05, (t - last) / 1000); last = t; age += dt; x.clearRect(0, 0, W, H); for (const b of bits) { b.vy += H * 1.9 * dt; b.vx *= 1 - dt; b.x += b.vx * dt; b.y += b.vy * dt; b.r += dt * 7; x.save(); x.translate(b.x, b.y); x.rotate(b.r); x.scale(1, Math.cos(b.r * 1.3)); x.fillStyle = b.c; x.fillRect(-b.s / 2, -b.s / 3, b.s, b.s * .66); x.restore(); } if (age < 2.4) requestAnimationFrame(step); else c.remove(); }; requestAnimationFrame(step);
 }
-// Asked once at the start, so quests come with hints that fit
+// Asked once at the start: first where you are, then where your crew is if it has more people in it
+const spots = (list, a, x = '') => `<div class="picks">${list.map(([k, t]) => btn(a, t, '', `data-k="${k}" ${x}`)).join('')}</div>`;
+const askSpot = c => pop(`<h2 tabindex="-1">Where’s ${esc(c.name)}?</h2><p>Everyone in the crew gets the same quests, picked for where most of you are.</p>${spots(SPOTS, 'spot', `data-id="${esc(c.id)}"`)}`);
+const askSchool = (a, x = '') => pop(`<h2 tabindex="-1">Which school?</h2><p>UMich has its own quests on top of the campus ones.</p>${spots(SCHOOLS, a, x)}`);
 function askPlace(anyway) {
-  if (askedPlace || !api || S().stage !== 'ready' || (S().me.place && anyway !== true) || pending() || $('#pop').open || $('#over').open) return; askedPlace = true;
-  pop(`<h2 tabindex="-1">Where are you most days?</h2><p>Every quest works anywhere. This gets you hints that fit. Nobody else can see it.</p><div class="picks">${PLACES.map(([k, t]) => btn('where', t, '', `data-k="${k}"`)).join('')}</div>`);
+  if (!api || S().stage !== 'ready' || pending() || $('#pop').open || $('#over').open) return;
+  if (!S().me.place || anyway === true) { if (askedPlace && anyway !== true) return; askedPlace = true; return pop(`<h2 tabindex="-1">Where are you most days?</h2><p>Your quests get picked to match. Nobody else can see it.</p>${spots(PLACES, 'where')}`); }
+  const c = crew(); if (!c || askedSpot || placeOn(c, '9999')) return; askedSpot = true;
+  if (c.members.length < 2) return moveTo(c, crewSpot(S().me.place)); askSpot(c);
 }
-const pickList = now2 => { const c = crew(), t = addDays(today(c), now2 ? 0 : 1); return `<div class="picks">${(now2 ? [...choices(weekNo(monday(t)), weekday(t)), questFor(weekNo(monday(t)), weekday(t))].filter(q => q.id !== questFor(weekNo(monday(t)), weekday(t), c.picks?.[t]).id).slice(0, 3) : choices(weekNo(monday(t)), weekday(t))).map(q => btn('pickq', esc(q.text), '', `data-id="${q.id}"${now2 ? ' data-now="1"' : ''}`)).join('')}</div><form id="fown" ${now2 ? 'data-now="1"' : ''}><label for="f-own">Or write your own</label><div class="mix"><input id="f-own" maxlength="${OWN}" autocomplete="off" required placeholder="Something anyone could do"><button class="main">Use it</button></div></form>`; };
+// Starts today, or tomorrow if somebody already did today's quest
+const moveTo = (c, k) => { const t = today(c), begun = (S().done[at(c.id, monday(t))] || []).some(d => d.date === t); return api.setSpot(c.id, begun ? addDays(t, 1) : t, k); };
+const pickList = now2 => { const c = crew(), t = addDays(today(c), now2 ? 0 : 1), was = questOn(c, t).id, opts = choices(t, placeOn(c, t), was); return `<div class="picks">${opts.map(q => btn('pickq', esc(q.text), '', `data-id="${q.id}"${now2 ? ' data-now="1"' : ''}`)).join('')}</div><form id="fown" ${now2 ? 'data-now="1"' : ''}><label for="f-own">Or write your own</label><div class="mix"><input id="f-own" maxlength="${OWN}" autocomplete="off" required placeholder="Something anyone could do"><button class="main">Use it</button></div></form>`; };
 
 // ---- taps ----
 const go = k => { const l = [null, ...rivals(crew())]; place = l[(l.indexOf(place) + k + l.length) % l.length]; draw(true); };
@@ -454,12 +463,18 @@ const A = {
   campusmore(b) { const p = S().campus.posts.find(x => x.id === b.dataset.id); if (!p) return; pop(`<h2 tabindex="-1">${esc(who(p.uid).name)}’s post</h2><div class="stack">${btn('reportask', 'Report it', 'soft', `data-id="${esc(p.id)}"`)}${btn('block', `Block ${esc(who(p.uid).name)}`, 'soft', `data-id="${esc(p.uid)}"`)}</div>`); },
   reportask(b) { pop(`<h2 tabindex="-1">What’s wrong with it?</h2><p>They won’t know it was you. Three reports take a post down.</p><div class="picks">${WHY.map(([k, t]) => btn('report', t, '', `data-id="${esc(b.dataset.id)}" data-k="${k}"`)).join('')}</div>`); },
   async report(b) { const p = S().campus.posts.find(x => x.id === b.dataset.id); if (p && await run(() => api.report(p, b.dataset.k), 'Reported. Thanks')) { keep.set('hid-' + p.id, 1); unpop(); draw(); } },
-  async oncampus() { const p = mineNow, c = S().crews.find(x => x.id === p.cid), i = weekday(p.date); if (await run(() => toCampus({ date: p.date, src: p.src || '', cap: p.cap, quest: questFor(weekNo(monday(p.date)), i, c?.picks?.[p.date]).text }), 'Shared', 'Your campus can’t take this one')) unpop(); },
+  async oncampus() { const p = mineNow, c = S().crews.find(x => x.id === p.cid); if (await run(() => toCampus({ date: p.date, src: p.src || '', cap: p.cap, quest: questOn(c, p.date).text }), 'Shared', 'Your campus can’t take this one')) unpop(); },
   async offcampus(b) { if (b.closest('#pop')) { if (await run(() => api.campusDrop(b.dataset.date), 'Taken down. Your crew still has it')) unpop(); } else pop(`<h2 tabindex="-1">Your campus post</h2><div class="stack">${btn('offcampus', `Take it off ${esc(campusName(S().campus.id))}`, 'soft', `data-date="${esc(b.dataset.date)}"`)}</div>`); },
   notes(b) { talk = { id: b.dataset.id, cid: b.dataset.cid, week: b.dataset.week }; pop(`<h2 tabindex="-1">Comments</h2><ul class="list notes" id="notes"></ul><form id="fnote"><label for="f-note" class="vh">Your comment</label><div class="mix"><input id="f-note" maxlength="200" autocomplete="off" required placeholder="Say something"><button class="main">Send</button></div></form>`); redoNotes(); $('#pop').scrollTop = 1e6; if (!isPhone) $('#f-note').focus(); },
   async dropnote(b) { await run(() => api.dropNote(talk.cid, talk.week, b.dataset.id)); if (view) drawView(); },
   board(b) { board = b.dataset.k; draw(); }, more() { feedMax += 25; draw(); }, easier() { const q = shown().days.find(x => x.when === 'today').q; easier = easier === q.id ? '' : q.id; draw(); },
-  async where(b) { if (await run(() => api.setPlace(b.dataset.k), 'Got it. Your hints will fit')) unpop(); },
+  async where(b) {
+    const k = b.dataset.k; if (k === 'campus' && !b.dataset.sure) return askSchool('where', 'data-sure="1"');
+    const mine = S().crews.filter(c => solo(c) || (c.members.length < 2 && !placeOn(c, '9999')));
+    if (await run(async () => { await api.setPlace(k); for (const c of mine) await moveTo(c, solo(c) ? k : crewSpot(k)); }, 'Got it. Your quests will fit')) { unpop(); draw(); setTimeout(askPlace, 350); }
+  },
+  spotask() { const c = crew(); solo(c) ? (askedPlace = false, askPlace(true)) : askSpot(c); },
+  async spot(b) { const k = b.dataset.k, c = S().crews.find(x => x.id === b.dataset.id); if (k === 'campus' && !b.dataset.sure) return askSchool('spot', `data-sure="1" data-id="${esc(c.id)}"`); if (await run(() => moveTo(c, k), 'Got it. New quests are picked to match')) { unpop(); draw(); } },
   vote: startVote, pickone(b) { choose(+b.dataset.k); }, tie() { choose(Math.random() * 2 | 0, false); }, recap, async share() { await run(shareRecap); },
   close() { $('#over').close(); }, settings() { tab = 'settings'; draw(true); $('#page').scrollTop = 0; }, who(b) { const id = b.dataset.id; if (id === S().me.uid) { unpop(); $('#over').close(); return A.tab($('#t-you')); } pop(profile(id), 'prof'); if (api.refresh) api.refresh(); }, dress, rack(b) { rack = b.dataset.k; redress(); },
   async puton(b) { if (b.dataset.how) return say(`Unlocks with ${b.dataset.how[0].toLowerCase()}${b.dataset.how.slice(1)}`); if (await run(() => api.wear({ [b.dataset.kind]: b.dataset.k }))) { buzz(12); if (b.closest('.gift')) { b.textContent = 'On'; b.disabled = true; } setTimeout(redress, 40); } },

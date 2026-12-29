@@ -15,7 +15,7 @@
 import config, { practice } from './firebase-config.js';
 import { blank, at, changed, now } from './state.js';
 import { TZ, dayKey, monday, opensAt, weekNo, weekday } from './time.js';
-import { questFor } from './quests.js';
+import { crewSpot, questOn } from './quests.js';
 import { xpOf, weekXp, streak } from './progress.js';
 import { calendar } from './looks.js';
 import { schoolOf } from './campus.js';
@@ -148,7 +148,8 @@ const mineCrew = cid => S.crews.find(c => c.id === cid);
 export const makeSolo = () => makeCrew('Just me', true);
 export async function makeCrew(name, solo = false) {
   const r = fb.doc(sub('crews')), b = fb.writeBatch(db);
-  b.set(r, { name, owner: uid(), members: [uid()], invited: [], out: [], key: secret(), picks: {}, tz: TZ, made: dayKey(now(), TZ) });
+  const made = dayKey(now(), TZ);
+  b.set(r, { name, owner: uid(), members: [uid()], invited: [], out: [], key: secret(), picks: {}, ...(S.me.place ? { place: { [made]: solo ? S.me.place : crewSpot(S.me.place) } } : {}), tz: TZ, made });
   b.set(ref('cards', r.id), { name, tz: TZ, rivals: [] });
   b.set(ref('users', uid()), { was: fb.arrayUnion(r.id), ...(solo ? { solo: r.id } : {}) }, { merge: true });
   await b.commit(); return r.id;
@@ -163,6 +164,8 @@ export async function join(cid, key) {
 }
 export const decline = cid => fb.updateDoc(ref('crews', cid), { invited: fb.arrayRemove(uid()) });
 export const invite = (cid, id) => fb.updateDoc(ref('crews', cid), { invited: fb.arrayUnion(id) });
+// Where a crew is decides which quests it gets. Saved with the date it starts, so older days keep theirs
+export const setSpot = (cid, date, spot) => { const p = { ...mineCrew(cid).place, [date]: spot }; return fb.updateDoc(ref('crews', cid), { place: Object.fromEntries(Object.entries(p).sort(([a], [b]) => a.localeCompare(b)).slice(-12)) }); };
 export const newKey = cid => fb.updateDoc(ref('crews', cid), { key: secret() });
 export async function rename(cid, name) { const b = fb.writeBatch(db); b.update(ref('crews', cid), { name }); b.update(ref('cards', cid), { name }); await b.commit(); await known(cid); }
 export const kick = (cid, id) => fb.updateDoc(ref('crews', cid), { members: fb.arrayRemove(id), out: fb.arrayUnion(id) });
@@ -180,7 +183,7 @@ export const swap = (cid, date, id) => fb.updateDoc(ref('crews', cid), { [`picks
 // ---- quests ----
 // Goes to every crew of yours that has this same quest that day. A solo post stays solo
 const alone = cid => cid === S.me.solo && mineCrew(cid)?.members.length === 1;
-const sameQuest = (cid, date) => { if (alone(cid)) return [mineCrew(cid)]; const w = weekNo(monday(date)), d = weekday(date), q = c => questFor(w, d, c.picks[date]).id, mine = q(mineCrew(cid)); return S.crews.filter(c => q(c) === mine && opensAt(monday(date), c.tz) > now() + 5000); };
+const sameQuest = (cid, date) => { if (alone(cid)) return [mineCrew(cid)]; const q = c => questOn(c, date).id, mine = q(mineCrew(cid)); return S.crews.filter(c => q(c) === mine && opensAt(monday(date), c.tz) > now() + 5000); };
 export async function post({ cid, date, blob, cap, late, clip }) {
   const bytes = async b => fb.Bytes.fromUint8Array(new Uint8Array(await b.arrayBuffer())), pic = await bytes(blob), film = clip && await bytes(clip), id = `${date}_${uid()}`, b = fb.writeBatch(db), when = stamp(now());
   for (const c of sameQuest(cid, date)) {

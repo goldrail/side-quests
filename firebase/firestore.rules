@@ -143,12 +143,14 @@ service cloud.firestore {
     }
 
     match /crews/{cid} {
+      // Which quests the crew gets, by the date it started: { '2026-12-30': 'campus' }
+      function okPlace() { return next().get('place', {}) is map && next().get('place', {}).size() <= 12; }
       function okText() { return next().name is string && next().name.size() > 0 && next().name.size() <= 24 && next().key is string && next().key.size() >= 10 && next().key.size() <= 40; }
       allow get: if loggedIn() && (me() in resource.data.members || me() in resource.data.invited);
       allow list: if loggedIn() && (me() in resource.data.members || me() in resource.data.invited);
       allow create: if loggedIn() && next().members == [me()] && next().owner == me() && next().invited == [] && next().out == [] && okText()
-        && next().picks == {} && next().made is string && next().tz is string
-        && next().keys().hasOnly(['name', 'owner', 'members', 'invited', 'out', 'key', 'picks', 'tz', 'made']);
+        && okPlace() && next().picks == {} && next().made is string && next().tz is string
+        && next().keys().hasOnly(['name', 'owner', 'members', 'invited', 'out', 'key', 'picks', 'place', 'tz', 'made']);
       allow update: if loggedIn() && (joins() || edits() || leaves() || removes());
       allow delete: if loggedIn() && resource.data.members == [me()];
       // With the link's key, or because a member invited you
@@ -158,7 +160,7 @@ service cloud.firestore {
           && (me() in resource.data.invited || next().get('via', '') == resource.data.key);
       }
       function edits() {
-        return (me() in resource.data.members && changed().hasOnly(['name', 'key', 'picks', 'invited']) && okText() && next().invited is list && next().invited.size() <= 20 && next().picks is map)
+        return (me() in resource.data.members && changed().hasOnly(['name', 'key', 'picks', 'place', 'invited']) && okText() && okPlace() && next().invited is list && next().invited.size() <= 20 && next().picks is map)
           || (me() in resource.data.invited && changed().hasOnly(['invited']) && next().invited == resource.data.invited.removeAll([me()]));
       }
       function leaves() {

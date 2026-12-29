@@ -125,3 +125,8 @@ test('comments stay in the crew, and the poster can remove them', async () => {
   await yes(getDocs(query(collection(as('ann'), 'crews/c/notes'), where('week', '==', '2026-12-28')))); await no(getDocs(query(collection(as('zed'), 'crews/c/notes'), where('week', '==', '2026-12-28')))); await yes(deleteDoc(at('ann', 'n1')));
   await yes(setDoc(at('ann', 'n3'), n('ann'))); await no(deleteDoc(at('bob', 'n3')));
 });
+test('a crew can say where it is', async () => {
+  const c = u => doc(as(u), 'crews/c'); await yes(updateDoc(c('bob'), { place: { '2026-12-30': 'campus' } })); await no(updateDoc(c('zed'), { place: { '2026-12-30': 'city' } })); await no(updateDoc(c('bob'), { place: 'campus' }));
+  await no(updateDoc(c('bob'), { place: Object.fromEntries(Array.from({ length: 13 }, (_, i) => ['d' + i, 'city'])) }));
+  await yes(setDoc(doc(as('zed'), 'crews/n'), crew(['zed'], { place: { '2026-12-30': 'umich' } }))); await yes(setDoc(doc(as('zed'), 'crews/m'), crew(['zed']))); await no(setDoc(doc(as('zed'), 'crews/o'), crew(['zed'], { place: 'x' })));
+});
