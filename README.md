@@ -6,7 +6,7 @@
 
 Nothing to install. It runs in your browser, and you can add it to your phone's home screen like an app.
 
-Your crew gets the same quest every morning, like "land a trick shot". You do it, take a photo or a short clip, edit it like a story and post it. Your crew sees it right away. On Sunday night you all vote on who went hardest that week.
+Your crew gets the same quest every morning, picked for where you live. On a campus that might be "take a LinkedIn photo somewhere it doesn't belong", and in a small town "rate the gas station like it's a destination". You do it, take a photo or a short clip, edit it like a story and post it. Your crew sees it right away. On Sunday night you all vote on who went hardest that week.
 
 <p>
   <img src="docs/images/quest.png" width="24%" alt="Today's quest, Make your shoes look expensive, under a small 3D island">
