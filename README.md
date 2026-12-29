@@ -26,7 +26,7 @@ Your crew gets the same quest every morning, picked for where you live. On a cam
 
 ## How a week goes
 
-1. **Monday to Sunday:** a new quest every day. They fit where your crew is: campus, city, suburb or small town, plus a set just for UMich. Crews spread all over get ones that work anywhere. Each has a hint and an easy version for when you can't get there. Every day someone finishes adds a landmark to your crew's 3D island, in plain white.
+1. **Monday to Sunday:** a new quest every day. They fit where your crew is: campus, city, suburb or small town. Over 100 schools have their own, about their real landmarks, traditions and rivals. Crews spread all over get ones that work anywhere. Each has a hint and an easy version for when you can't get there. Every day someone finishes adds a landmark to your crew's 3D island, in plain white.
 2. **Sunday, 8 PM:** the island fills with color and the vote opens. Which went harder? You get a recap card to share.
 3. **Visit rivals:** crews that add each other can tour each other's islands and see what other people posted.
 
@@ -98,6 +98,7 @@ Plain HTML, CSS and JavaScript, with [three.js](https://threejs.org) for the isl
 |---|---|
 | `app.js` | Every screen |
 | `island.js` | The 3D island |
+| `campuses.js` | Every school and its own quests, as plain text |
 | `quests.js` | The quests for each place and which day each one lands on. `old-quests.js` keeps the earlier sets, so older posts still show the right one |
 | `time.js`, `progress.js` | Weeks and time zones, then XP, bonuses, badges and streaks |
 | `cloud.js` | The real thing: login, friends, crews and photos |

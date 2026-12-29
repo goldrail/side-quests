@@ -3,7 +3,7 @@ import * as cloud from './cloud.js';
 import * as demo from './demo.js';
 import { onChange, changed, at, now } from './state.js';
 import { TZ, dayKey, addDays, weekday, monday, weekNo, opensAt, instant, clock, niceDate, left } from './time.js';
-import { DAYS, PLACES, SPOTS, SCHOOLS, OWN, crewSpot, placeName, placeOn, questOn, choices } from './quests.js';
+import { DAYS, PLACES, SPOTS, SCHOOLS, schoolAt, findSchools, OWN, crewSpot, placeName, placeOn, questOn, choices } from './quests.js';
 import { XP, LATE_XP, SEAS, bonus, worth, xpOf, weekXp, badges, level, streak } from './progress.js';
 import { shot } from './shots.js';
 import { createIsland } from './island.js';
@@ -55,7 +55,7 @@ const shown = () => { const c = crew(); if (!c) return null; const first = monda
 const lastOpened = c => { const t = thisWeek(c), w = weekOf(c, t); if (w.open) return w; const p = addDays(t, -7); return p >= monday(c.made) ? weekOf(c, p) : null; };
 const picksLeft = () => Math.max(0, lvl().n - 1 - S().me.used);
 const xpNow = () => xpOf(S().me.days, S().me.uid);
-const hint = q => (easier === q.id ? `Easy version: ${q.easy}` : S().me.place === 'home' ? `${q.tip} At home: ${q.easy}` : q.tip);
+const hint = q => (easier === q.id ? `Easy version: ${q.easy}` : S().me.place === 'home' ? `${q.tip} At home: ${q.easy.replace(/^[^?.]{0,40}\? (.)/, (_, a) => a.toUpperCase())}` : q.tip);
 const lvl = () => level(xpNow());
 function tally(w) { const wins = {}; for (const v of w.votes) for (const id of v.wins) wins[id] = (wins[id] || 0) + 1; for (const l of w.likes) wins[l.photo] = (wins[l.photo] || 0) + .1; return (w.photos || []).filter(p => wins[p.id] >= 1).sort((a, b) => wins[b.id] - wins[a.id]); }
 
@@ -110,7 +110,7 @@ function crewPage(c, w) {
     <h2>Rival crews</h2><p>Once the week ends on Sunday you can visit each other’s islands. Both crews have to add each other.</p>${rv.length ? `<ul class="list">${rv.map(r => { const k = st.cards[r], ok = k?.rivals.includes(c.id); return `<li><div><b>${esc(k?.name || 'A crew')}</b><small>${ok ? 'You can see each other’s islands' : 'Waiting for them to add you back'}</small></div>${btn('unrival', ic('x'), 'icon', `data-id="${esc(r)}" aria-label="Remove ${esc(k?.name || 'crew')}"`)}</li>`; }).join('')}</ul>` : ''}<div class="row">${btn('rivallink', 'Copy our rival link', 'soft')}${rv.length < 3 ? btn('rivalask', 'Add a rival', 'soft') : ''}</div>
     <h2>Crew settings</h2><div class="sets">${spotRow(c)}</div><div class="row wrap">${btn('renameask', 'Rename', 'soft')}${btn('newkey', 'Reset invite link', 'soft')}${btn('leaveask', 'Leave crew', 'soft')}</div>`;
 }
-const spotRow = c => { const k = placeOn(c, '9999'); return rowOf('spotask', solo(c) ? 'Where you are' : 'Where your crew is', k ? `${placeName(k)}. Quests are picked to match` : 'Get quests made for where you live'); };
+const spotRow = c => { const k = placeOn(c, '9999'); return rowOf('spotask', solo(c) ? 'Where you are' : 'Where your crew is', k === 'campus' ? 'On a campus. Pick your school to get its own quests' : k ? `${placeName(k)}. Quests are picked to match` : 'Get quests made for where you live'); };
 function soloPage(c, w) {
   const st = S(), past = [], first = monday(c.made); for (let m = addDays(thisWeek(c), -7); m >= first && past.length < 30; m = addDays(m, -7)) past.push(m);
   return `<h1 tabindex="-1">Playing solo</h1><p>Your own island and your own streak. Only you see what you post, unless you share it with your campus.</p>
@@ -417,11 +417,20 @@ function confetti(n) {
 // Asked once at the start: first where you are, then where your crew is if it has more people in it
 const spots = (list, a, x = '') => `<div class="picks">${list.map(([k, t]) => btn(a, t, '', `data-k="${k}" ${x}`)).join('')}</div>`;
 const askSpot = c => pop(`<h2 tabindex="-1">Where’s ${esc(c.name)}?</h2><p>Everyone in the crew gets the same quests, picked for where most of you are.</p>${spots(SPOTS, 'spot', `data-id="${esc(c.id)}"`)}`);
-const askSchool = (a, x = '') => pop(`<h2 tabindex="-1">Which school?</h2><p>UMich has its own quests on top of the campus ones.</p>${spots(SCHOOLS, a, x)}`);
+// Your own school shows first if the app already knows it
+let asking4 = { a: 'where', x: '' };
+function schoolRows(q) {
+  const { a, x } = asking4, mine = schoolAt(S().campus?.id) || SCHOOLS[S().me.place], all = Object.values(SCHOOLS), hits = q.trim() ? findSchools(q) : mine ? [mine, ...all.filter(s => s !== mine)] : all;
+  return hits.map(s => btn(a, `<span>${esc(s.name)}</span><small>${esc(s.town)}</small>`, '', `data-k="${s.key}" ${x}`)).join('') + btn(a, 'My school isn’t here', 'none', `data-k="campus" data-sure="1" ${x}`);
+}
+const askSchool = (a, x = '') => { asking4 = { a, x }; pop(`<h2 tabindex="-1">Which school?</h2><p>Each one has its own quests.</p><label for="f-school" class="vh">Search schools</label><input id="f-school" type="search" autocomplete="off" placeholder="Search by name or town"><div class="picks schools" id="schools">${schoolRows('')}</div>`); };
 function askPlace(anyway) {
   if (!api || S().stage !== 'ready' || pending() || $('#pop').open || $('#over').open) return;
   if (!S().me.place || anyway === true) { if (askedPlace && anyway !== true) return; askedPlace = true; return pop(`<h2 tabindex="-1">Where are you most days?</h2><p>Your quests get picked to match. Nobody else can see it.</p>${spots(PLACES, 'where')}`); }
-  const c = crew(); if (!c || askedSpot || placeOn(c, '9999')) return; askedSpot = true;
+  // Said campus before there was a list of schools
+  if (S().me.place === 'campus' && !keep.get('school-me')) { keep.set('school-me', 1); return askSchool('where'); }
+  const c = crew(), at = c && placeOn(c, '9999'); if (!c || askedSpot || (at && at !== 'campus') || (at && keep.get('school-' + c.id))) return; askedSpot = true;
+  if (at) { keep.set('school-' + c.id, 1); return askSchool('spot', `data-id="${esc(c.id)}"`); }
   if (c.members.length < 2) return moveTo(c, crewSpot(S().me.place)); askSpot(c);
 }
 // Starts today, or tomorrow if somebody already did today's quest
@@ -469,12 +478,12 @@ const A = {
   async dropnote(b) { await run(() => api.dropNote(talk.cid, talk.week, b.dataset.id)); if (view) drawView(); },
   board(b) { board = b.dataset.k; draw(); }, more() { feedMax += 25; draw(); }, easier() { const q = shown().days.find(x => x.when === 'today').q; easier = easier === q.id ? '' : q.id; draw(); },
   async where(b) {
-    const k = b.dataset.k; if (k === 'campus' && !b.dataset.sure) return askSchool('where', 'data-sure="1"');
-    const mine = S().crews.filter(c => solo(c) || (c.members.length < 2 && !placeOn(c, '9999')));
+    const k = b.dataset.k; if (k === 'campus' && !b.dataset.sure) return askSchool('where'); keep.set('school-me', 1);
+    const mine = S().crews.filter(c => solo(c) || (c.members.length < 2 && ['', 'campus'].includes(placeOn(c, '9999'))));
     if (await run(async () => { await api.setPlace(k); for (const c of mine) await moveTo(c, solo(c) ? k : crewSpot(k)); }, 'Got it. Your quests will fit')) { unpop(); draw(); setTimeout(askPlace, 350); }
   },
   spotask() { const c = crew(); solo(c) ? (askedPlace = false, askPlace(true)) : askSpot(c); },
-  async spot(b) { const k = b.dataset.k, c = S().crews.find(x => x.id === b.dataset.id); if (k === 'campus' && !b.dataset.sure) return askSchool('spot', `data-sure="1" data-id="${esc(c.id)}"`); if (await run(() => moveTo(c, k), 'Got it. New quests are picked to match')) { unpop(); draw(); } },
+  async spot(b) { const k = b.dataset.k, c = S().crews.find(x => x.id === b.dataset.id); if (k === 'campus' && !b.dataset.sure) return askSchool('spot', `data-id="${esc(c.id)}"`); keep.set('school-' + c.id, 1); if (await run(() => moveTo(c, k), 'Got it. New quests are picked to match')) { unpop(); draw(); } },
   vote: startVote, pickone(b) { choose(+b.dataset.k); }, tie() { choose(Math.random() * 2 | 0, false); }, recap, async share() { await run(shareRecap); },
   close() { $('#over').close(); }, settings() { tab = 'settings'; draw(true); $('#page').scrollTop = 0; }, who(b) { const id = b.dataset.id; if (id === S().me.uid) { unpop(); $('#over').close(); return A.tab($('#t-you')); } pop(profile(id), 'prof'); if (api.refresh) api.refresh(); }, dress, rack(b) { rack = b.dataset.k; redress(); },
   async puton(b) { if (b.dataset.how) return say(`Unlocks with ${b.dataset.how[0].toLowerCase()}${b.dataset.how.slice(1)}`); if (await run(() => api.wear({ [b.dataset.kind]: b.dataset.k }))) { buzz(12); if (b.closest('.gift')) { b.textContent = 'On'; b.disabled = true; } setTimeout(redress, 40); } },
@@ -501,6 +510,7 @@ function quick(b, on, work) { b.classList.toggle('on', on); b.setAttribute('aria
 function tap(i) { const c = crew(); if (!c || dropping) return; const w = shown(), d = w.days[i], l = place ? S().photos[at(place, w.mon)] : w.photos; if (l?.some(p => p.date === d.date)) return openView(i); if (w.open) return; if (d.mine) return A.manage({ dataset: { cid: c.id, date: d.date } }); if (d.when === 'today') { draft = null; return draw(true); } if (d.when === 'past') { draft = { i }; return draw(true); } }
 function useLook() { const l = keep.get('look') || 'auto', r = document.documentElement; if (l === 'auto') { if (!r.dataset.host) delete r.dataset.theme; } else r.dataset.theme = l; r.dataset.motion = keep.get('motion') === 'less' ? 'less' : ''; const m = $('meta[name=theme-color]'); if (m) requestAnimationFrame(() => { m.content = getComputedStyle($('#phone')).backgroundColor; }); }
 
+document.addEventListener('input', e => { if (e.target.id === 'f-school') { $('#schools').innerHTML = schoolRows(e.target.value); $('#schools').scrollTop = 0; } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a]?.(b); else if (e.target.matches('dialog#pop')) unpop(); });
 document.addEventListener('change', e => { const k = e.target.dataset?.set, on = e.target.checked; if (!k) return; if (k === 'motion') { keep.set('motion', on ? 'less' : null); useLook(); } else if (k === 'copy' || k === 'quiet') keep.set(k, on ? '1' : null); else keep.set('off-' + k, on ? null : '1'); if (k === 'party' && on && !calm.matches) confetti(60); draw(); });
 document.addEventListener('submit', e => { e.preventDefault(); FORMS[e.target.id]?.(e.target); });

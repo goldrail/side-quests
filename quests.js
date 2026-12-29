@@ -4,16 +4,32 @@
 // Write them the way you'd text them. Good ones have something to win, something to pull off or something to show people.
 // To add one, put it at the END of its list. Saved picks point at quests by position.
 import { OLD } from './old-quests.js';
+import TEXT from './campuses.js';
 import { monday, weekNo, weekday } from './time.js';
 export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 // What the app asks about you, and about a crew: key, name
 export const PLACES = [['campus', 'On a campus'], ['city', 'In a city'], ['suburb', 'In the suburbs'], ['country', 'Small town or countryside'], ['home', 'Mostly at home']];
 export const SPOTS = [...PLACES.slice(0, 4), ['mix', 'We’re all over the place']];
-// Schools with their own quests
-export const SCHOOLS = [['umich', 'UMich'], ['campus', 'Another school']];
+// Schools with their own quests, from campuses.js. Each one also gets a few about its mascot, its rival and itself
+const EASY = ['Not there right now? Recreate it with whatever’s around you.', 'Away from campus? Use something at home as a stand in.', 'Can’t get there? Find a photo of it and copy that.', 'Not on campus? Act it out from the couch.'];
+const about = (name, mascot, rival) => [
+  [`Do your best impression of ${mascot}`, 'Your crew scores it out of 10.', 'Just the face.'],
+  [`Say one nice thing about ${rival}`, 'Six seconds. No laughing.', 'Write it down like it hurts.'],
+  [`Make people guess ${name} from one photo`, 'No logos, no names. Make it hard.', 'Use something in your room.'],
+  [`Give ${rival} a one star review`, 'Funny, not mean.', 'One sentence is enough.'],
+  [`Draw the ${name} logo from memory`, 'Thirty seconds and no checking.', 'Use your finger on your phone.'],
+  [`Make a six second ad for ${name}`, 'Sell it. Lying a little is fine.', 'Just the slogan.']
+];
+export const SCHOOLS = Object.fromEntries(TEXT.trim().split('\n\n').map(b => {
+  const [head, ...rows] = b.split('\n'), [key, name, town, domain, mascot, rival] = head.split('|'), own = rows.map((r, i) => { const [text, tip, easy] = r.split('|'); return [text, tip, easy || EASY[i % 4]]; }), more = about(name, mascot, rival);
+  // Two of its own, then one of the others, until both run out
+  const list = []; while (own.length || more.length) list.push(...own.splice(0, 2), ...more.splice(0, 1)); return [key, { key, name, town, domain, list }];
+}));
+export const schoolAt = domain => Object.values(SCHOOLS).find(s => s.domain === domain);
+export const findSchools = q => { const w = String(q).toLowerCase().replace(/[^a-z0-9& ]/g, ' ').split(/\s+/).filter(Boolean); return Object.values(SCHOOLS).filter(s => { const t = ` ${s.name} ${s.town} ${s.domain} ${s.key}`.toLowerCase(); return w.every(x => t.includes(' ' + x) || (x.length > 3 && t.includes(x))); }); };
 // Somebody who's mostly at home doesn't mean their crew is
 export const crewSpot = k => (k === 'home' ? 'mix' : k);
-export const placeName = k => ({ umich: 'On campus at UMich', mix: 'All over the place' }[k] || PLACES.find(p => p[0] === k)?.[1] || '');
+export const placeName = k => (SCHOOLS[k] ? `At ${SCHOOLS[k].name}` : { mix: 'All over the place' }[k] || PLACES.find(p => p[0] === k)?.[1] || '');
 
 const SETS = {
   a: { name: '', list: [ // anywhere
@@ -97,24 +113,6 @@ const SETS = {
     ['Find the best view on campus', 'Somewhere you’re allowed to be.', 'Best view near you.'],
     ['Show the longest line on campus', 'Say what it’s for. Skip people’s faces.', 'The longest you’ve waited for something.'],
     ['Look like a professor', 'Then teach us one thing.', 'Glasses and a mug will do it.']
-  ] },
-  u: { name: 'UMich', list: [
-    ['Spin the Cube', 'It’s by the Union. Film it and put your whole body into it.', 'Not in Ann Arbor? Spin anything and act like it’s heavy.'],
-    ['Get the closest photo of a Diag squirrel', 'Closest one wins. Don’t touch it.', 'Any squirrel, or draw one from memory.'],
-    ['Act like you just stepped on the M', 'Full panic. Don’t really do it if you have an exam.', 'Act like you just failed the exam.'],
-    ['Be the missing head on a headless statue', 'They’re outside UMMA. Line it up with the camera, don’t climb.', 'Line your head up with anything.'],
-    ['Look like you got into Hogwarts', 'The Law Quad does most of the work.', 'A blanket is a robe.'],
-    ['Report on what’s painted on the Rock', 'Hill and Washtenaw. Do it like the news.', 'Say what you’d paint on it.'],
-    ['Show what the UGLi is doing to you', 'One photo. Be honest.', 'Show what studying at home is doing to you.'],
-    ['Lie down in the Wave Field', 'North Campus. Get the bumps in the photo.', 'Lie down on any grass or carpet.'],
-    ['Copy a piece of art at UMMA', 'It’s free to get in. Stand next to it if you can.', 'Copy one you found online.'],
-    ['Treat the bus to North like a road trip', 'Snacks, playlist, window shot.', 'Any bus or car ride.'],
-    ['Look like the busiest person in the Fishbowl', 'Angell Hall. Ten tabs minimum.', 'Look that busy at home.'],
-    ['Get someone to say Go Blue back', 'Film it if they’re fine with it.', 'Call someone and say it first.'],
-    ['Run down a hill in the Arb', 'A small one. Check for ice first.', 'Run anywhere and film it.'],
-    ['Copy the big orange sculpture with your body', 'It’s on the lawn in front of UMMA. Get a friend if you need more legs.', 'Copy a chair instead.'],
-    ['Get your best Big House photo', 'From outside is fine.', 'Show your best game day fit.'],
-    ['Catch Burton Tower exactly on the hour', 'Put the time in the photo.', 'Any clock right on the hour.']
   ] },
   t: { name: 'City', list: [
     ['Find the best $5 thing within three blocks', 'Food or an object. Best deal wins.', 'The best cheap thing you already own.'],
@@ -200,14 +198,15 @@ export const ALL = SETS;
 const START = 2973 * 7 + 2, SET = 12;
 const make = (id, [text, tip, easy], from = '') => ({ id, text, tip, easy, from });
 export const quest = id => {
-  const s = String(id), old = /^([0-6])-(\d{1,2})$/.exec(s), own = /^([a-z])(\d{1,3})$/.exec(s), hit = old ? OLD[old[1]][old[2]] : own && SETS[own[1]]?.list[own[2]];
-  return hit ? make(s, hit, own ? SETS[own[1]].name : '') : null;
+  const s = String(id), old = /^([0-6])-(\d{1,2})$/.exec(s), own = /^([a-z]+)-?(\d{1,3})$/.exec(s), set = own && (s.includes('-') ? SCHOOLS : SETS)[own[1]], hit = old ? OLD[old[1]][old[2]] : set?.list[own[2]];
+  return hit ? make(s, hit, set ? set.name : '') : null;
 };
 // Which lists a place uses, day by day. Every few days there's one that works anywhere
-const MIX = { umich: 'ucac', campus: 'cca', city: 'tta', suburb: 'ssa', country: 'rra' };
+// S is the crew's own school
+const MIX = { campus: 'cca', city: 'tta', suburb: 'ssa', country: 'rra' };
 function nth(n, place) {
-  const mix = MIX[place] || 'a', set = mix[n % mix.length], per = [...mix].filter(x => x === set).length, before = [...mix.slice(0, n % mix.length)].filter(x => x === set).length;
-  return set + (Math.floor(n / mix.length) * per + before) % SETS[set].list.length;
+  const mix = SCHOOLS[place] ? 'ScSa' : MIX[place] || 'a', set = mix[n % mix.length], per = [...mix].filter(x => x === set).length, before = [...mix.slice(0, n % mix.length)].filter(x => x === set).length;
+  const k = Math.floor(n / mix.length) * per + before; return set === 'S' ? `${place}-${k % SCHOOLS[place].list.length}` : set + k % SETS[set].list.length;
 }
 // A pick that starts with ~ is one somebody wrote themselves
 export const OWN = 80;
