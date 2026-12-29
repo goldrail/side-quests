@@ -350,12 +350,12 @@ Copy a painting at the art museum|It’s free and it’s right there.
 Get the shiny Gehry building to reflect you|Peter B. Lewis. From the sidewalk, watch for ice.
 Watch the worst movie you can for one minute|Film your reaction. Marathon rules.
 
-fsu|Florida State|Tallahassee, FL|fsu.edu|Osceola and Renegade|Florida
+fsu|Florida State|Tallahassee, FL|fsu.edu|Renegade the horse|Florida
 Get Westcott with the fountain and you|Dry is fine. They throw people in for birthdays.
 Lie on Landis like you have no classes|Bring a snack for the photo.
 Flip upside down near the circus|A handstand on a wall counts. They really have a circus.
 Sit next to a bronze statue and start talking|There are several on benches. Film their reaction.
-Do the chop at something small|A sandwich. A stapler.
+Ride in like Renegade|Broom, chair, a very patient friend.
 
 tamu|Texas A&M|College Station, TX|tamu.edu|Reveille|Texas
 Say howdy to everyone for ten minutes|Report how many said it back.
@@ -734,4 +734,522 @@ Lie on The Green and give the clouds majors|One each.
 Do your best angry chicken|It’s a Blue Hen. It has standards.
 Rank a UDairy flavor|Or any flavor, with a fake cow name.
 Name something famous about Delaware|You have six seconds.
+
+kstate|Kansas State|Manhattan, KS|k-state.edu|Willie the Wildcat|Kansas
+Do the Wabash with somebody|Bend back while they bend forward. Don’t knock heads.
+Eat Call Hall ice cream and defend the flavor|Any scoop works if you’re away.
+Find the most purple thing on campus|You wearing it counts.
+Get Anderson Hall looking like a castle|It’s halfway there already.
+Tell people you live in Manhattan and wait|Film their face when you say Kansas.
+
+okstate|Oklahoma State|Stillwater, OK|okstate.edu|Pistol Pete|Oklahoma
+Make a friend at Theta Pond|A duck counts.
+Grow a Pistol Pete mustache|Marker, paper or real.
+Wave wheat after something tiny|Both arms, big sway, like the Waving Song.
+Order cheese fries like a regular|Eskimo Joe’s if you’re there.
+Wear all the orange you own|Bright orange. Don’t match the other school.
+
+alabama|Alabama|Tuscaloosa, AL|ua.edu|Big Al|Auburn
+Ask someone about Auburn and film the face|Ask if you can film first.
+Get Denny Chimes ringing in a clip|It goes off on the quarter hour.
+Do the elephant stomp|One step. The whole building should feel it.
+Rank white sauce, red sauce or no sauce|Barbecue. Defend it.
+Walk the Quad like you just won a title|Wave at nobody.
+
+auburn|Auburn|Auburn, AL|auburn.edu|Aubie|Alabama
+Say War Eagle until somebody says it back|Time it.
+Get the lemonade at Toomer’s|Rate it. Homemade counts.
+Roll something at home like it’s Toomer’s Corner|Toilet paper, a chair, a big win.
+Step around the seal by Langdon Hall|Stepping on it is supposed to ruin your love life.
+Copy an eagle landing at midfield|Wings out, no wobble.
+
+msstate|Mississippi State|Starkville, MS|msstate.edu|Bully|Ole Miss
+Ring something like it’s a cowbell|Pots, keys, a real one. More of it.
+Eat the cheese that comes in a cannonball|Edam, from the MSU store. Any cheese rolls.
+Cross the Drill Field without checking your phone|Film your face at the other side.
+Set up a tailgate for one at the Junction|Chair, snack, confidence.
+Do your best bulldog face|Jaw out.
+
+utk|Tennessee|Knoxville, TN|utk.edu|Smokey|Vanderbilt
+Read the Rock out loud like breaking news|It gets repainted all the time.
+Get up the Hill and film your face|They named it honestly.
+Sing one line of Rocky Top with your whole chest|Nobody said you had to be good.
+Paint a checkerboard on something|Paper, nails, toast.
+Run through the T|Two friends with arms out make one.
+
+wvu|West Virginia|Morgantown, WV|wvu.edu|the Mountaineer|Pitt
+Film your PRT ride like it’s the future|It’s from the 70s. Sell it.
+Link arms and sing Country Roads|Two people minimum.
+Eat a pepperoni roll and explain it|Six seconds.
+Climb something steep to get to class|Show the hill. Show your face.
+Do your best Mountaineer pose|Hat, big stance, no rifle.
+
+ucf|UCF|Orlando, FL|ucf.edu|Knightro|South Florida
+Walk around the Pegasus seal|Step on it and you won’t graduate, they say.
+Catch a rubber duck like it’s Spirit Splash|Have a friend throw it.
+Bounce like you’re at the Bounce House|Six seconds, both feet.
+Get the Reflecting Pond to reflect you|No jumping in unless it’s Spirit Splash.
+Relax at Lake Claire|Or show the closest thing you’ve got to a lake.
+
+temple|Temple|Philadelphia, PA|temple.edu|Hooter|Villanova
+Order from a food truck and rank it|Give the truck a shout out.
+Put your T up|Hand sign, somewhere fancy.
+Rub the owl’s claws, or wave at it|The big bronze one on campus.
+Fly like Stella|She’s a real owl. You have arms.
+Say something only a Philly person would say|One take.
+
+drexel|Drexel|Philadelphia, PA|drexel.edu|Mario the Magnificent|Temple
+Pose like Mario the Magnificent|He’s the dragon statue. Breathe fire.
+Show what you’d wear on a co op|Top half serious, bottom half not.
+Get a plant from the biowall in your photo|It’s five floors of plants inside a building.
+Explain the quarter system in six seconds|Panic is allowed.
+Rank the food trucks near you|One bite, one score.
+
+fordham|Fordham|New York, NY|fordham.edu|the Ram|Columbia
+Look haunted in front of Keating|Half the ghost stories live here. So do some movie scenes.
+Name a cat, squirrel or bird on campus|Full name, one fun fact.
+Get Arthur Avenue food and show it off|Bread counts. Bread always counts.
+Hang out on Eddies like it’s summer|A blanket and a brave face.
+Do the walk between the two campuses|Pretend. One’s in the Bronx, one’s in Manhattan.
+
+vermont|Vermont|Burlington, VT|uvm.edu|Rally Cat|New Hampshire
+Get a sunset over the lake|Best one wins.
+Copy Ira Allen’s statue|He looks very sure of himself.
+Pour maple syrup on something wrong|Eat it on camera.
+Find the best thing on Church Street|Performer, dog or snack.
+Prove you’re outdoorsy|Flannel, boots, one leaf.
+
+unh|New Hampshire|Durham, NH|unh.edu|Wild E. Cat|Maine
+Get T Hall’s clock tower at the exact hour|Put the time in the photo.
+Pretend to throw a fish on the ice|It’s a hockey thing here. Paper fish only.
+Get a Dairy Bar cone and show the weather|Bad weather wins.
+Pet the bronze wildcat|Or match its snarl.
+Live free for six seconds|However you read that.
+
+maine|Maine|Orono, ME|umaine.edu|Bananas the Bear|New Hampshire
+Rub the bear’s nose or roar at it|The big one outside the gym.
+Sing the Stein Song with a glass of milk|It was a number one hit once.
+Dress for the cold in one minute|Timer on. Show the result.
+Eat a whoopie pie without making a mess|Show the hands after.
+Spot a moose, or make one|Hands on your head counts.
+
+uri|Rhode Island|Kingston, RI|uri.edu|Rhody the Ram|Providence
+Get to the beach or show the closest thing|It’s right there. Ten minutes.
+Drink a coffee milk and rate it|State drink. Respect it.
+Climb the hill to the Quad and film the end|Everyone lives at the wrong end of it.
+Copy the Rhody statue|Head down, horns out.
+Drive across the whole state in your head|Name one thing you’d stop for.
+
+rpi|RPI|Troy, NY|rpi.edu|Puckman|Union
+Go down the Approach like you’re famous|The big stairs. Hold the rail, wave.
+Make EMPAC look like a whale|It’s the curvy glass one.
+Build something pointless in ten minutes|It has to do one thing.
+Do Puckman’s face|He’s a hockey puck. Round and happy.
+Get the whole Hudson Valley behind you|Or whatever’s behind you, but proudly.
+
+wpi|WPI|Worcester, MA|wpi.edu|Gompei the Goat|RPI
+Steal a friend’s goat|There’s a real stolen goat tradition. Use a toy one and give it back.
+Copy the Proud Goat|Chest up. He’s bronze and he knows it.
+Cross the Earle Bridge like someone’s chasing you|Look back once.
+Make a robot out of trash|It needs a name and a job.
+Say Worcester right on the first try|Get a friend from far away to try it too.
+
+rit|RIT|Rochester, NY|rit.edu|Ritchie|Rochester
+Walk the Quarter Mile in the wind|Film the hair.
+Loop through the Infinity sculpture with your eyes|Then show how dizzy you look.
+Count the bricks in one photo|Guess the number. Someone will check.
+Sneak up on the Sentinel|It’s 70 feet of steel. It sees you.
+Do a tiger stretch|Statue rules. Claws out.
+
+binghamton|Binghamton|Binghamton, NY|binghamton.edu|Baxter the Bearcat|Albany
+Show how you’d get lost in the Brain|It’s the campus map. Trace your route.
+Eat a spiedie and pronounce it right|Speedy. Tell everyone.
+Walk the Nature Preserve and find a bird|Whisper the whole clip.
+Explain what a bearcat is|You can make it up. Most people do.
+Find the sun|If it’s out, prove it.
+
+buffalo|Buffalo|Buffalo, NY|buffalo.edu|Victor E. Bull|Syracuse
+Make Ellicott look like Lego|It’s nicknamed Legoland. Get the angle right.
+Eat a wing properly|Blue cheese. One bone, clean.
+Play one point of volleyball somewhere messy|Oozefest rules. Mud optional.
+Show the snow or complain about it|Six seconds of either.
+Wave at Baird Point|It’s the columns by the lake. Look ancient.
+
+albany|Albany|Albany, NY|albany.edu|Damien the Great Dane|Binghamton
+Find the most identical view on campus|All those white columns. Lose someone in them.
+Walk against the podium wind|Lean all the way in.
+Sit at the fountain like you’re in a spy movie|Newspaper with eye holes.
+Ask a very big dog for its autograph|Paw print or photo. Ask the owner.
+Get the carillon tower with something floating next to it|Trick shot. Use your fingers.
+
+american|American|Washington, DC|american.edu|Clawed Z. Eagle|George Washington
+Give a campaign speech for something dumb|Better pizza. Longer naps. Six seconds.
+Take a LinkedIn photo on the Quad|Blazer borrowed, future bright.
+Copy an artwork at the Katzen|The weirder the better.
+Get cherry blossoms, or blame the season|There are trees right on campus.
+Do Clawed’s wing spread|Take up the whole frame.
+
+howard|Howard|Washington, DC|howard.edu|the Bison|Hampton
+Say H U and wait for You Know|Film the wait.
+Hang out on the Yard and dress for it|Best fit in the crew wins.
+Get Founders’ clock tower in golden light|Make it look like an album cover.
+Do your own homecoming entrance|Any door. Full energy.
+Put the bison up|Hand sign, serious face.
+
+spelman|Spelman|Atlanta, GA|spelman.edu|the Jaguar|Clark Atlanta
+Wear something white and look important|There’s history behind the white dress. Wear it well.
+Get the Alumnae Arch in your photo|You walk through it when you graduate. Stand nearby.
+Post your best AUC fit|Market Friday energy.
+Take a portrait on the Oval|Someone else picks the pose.
+Hype up a friend like she’s on stage|Six seconds, no notes.
+
+morehouse|Morehouse|Atlanta, GA|morehouse.edu|the Maroon Tiger|Howard
+Stand like Dr. King’s statue|Point at the future. Mean it.
+Tie a tie or a bow tie in under a minute|Timer on.
+Give a six second speech|Pause in the right place.
+Walk across campus like a House of Funk drum major|Knees up.
+Make your most distinguished face|Chin, eyebrow, done.
+
+hampton|Hampton|Hampton, VA|hamptonu.edu|the Pirate|Howard
+Sit by the water and do nothing|Show the view.
+Look up under the Emancipation Oak|It’s one of the great trees of the world. Be kind to it.
+Do a pirate entrance|Any door, one hook.
+Say you go to the real HU|Six seconds. Expect replies.
+Get a sunset fit pic by the river|Best light wins.
+
+ncat|NC A&T|Greensboro, NC|ncat.edu|Aggie|NC Central
+Say Aggie Pride and wait for it back|Film the wait.
+Show your homecoming fit early|It’s the greatest homecoming on earth, so plan ahead.
+Stand tall by the A&T Four|The statue of the students who started the sit ins. Say one thing you’d stand up for.
+Do a one person step show|Hands and feet only.
+Drum on something like the Blue and Gold band|A desk is a drumline.
+
+famu|FAMU|Tallahassee, FL|famu.edu|Venom|Bethune Cookman
+Strike like a Rattler|Hand sign and the hiss.
+March like the Marching 100|Knees high. Ten steps.
+Dress for the Set|The Set is where everyone gets seen. Get seen.
+Go up FAMU’s hill and film your face|Highest of seven hills.
+Make up a chant for something boring|Laundry day deserves a band.
+
+tuskegee|Tuskegee|Tuskegee, AL|tuskegee.edu|the Golden Tiger|Alabama State
+Do an airman pose|Goggles from your fingers. Look up.
+Make something useful out of peanuts|George Washington Carver found hundreds of uses. You need one.
+Learn one fact at the Booker T. Washington statue|It’s about lifting a veil. Tell us what you learned.
+Build or fix one small thing|Students made the bricks for this campus. Show yours.
+Do your best tiger walk|Slow, shoulders, stare.
+
+gmu|George Mason|Fairfax, VA|gmu.edu|the Patriot|VCU
+Rub George Mason’s toe|It’s for luck.
+Dress a statue without touching it|Hold the hat in front of the camera.
+Report on what the benches say|People paint them. Read the best one out loud.
+Find a goose or a duck by Mason Pond|Keep your distance and give it a title.
+Show your commute like an action movie|Six seconds.
+
+jmu|James Madison|Harrisonburg, VA|jmu.edu|Duke Dog|Virginia Tech
+Throw streamers at something small|You found your keys. Purple and gold.
+Copy little James Madison|His statue’s life size. Bend your knees.
+Hold a door and count the thank yous|People here are famous for it.
+Lie on the Quad and rate the sky|Out of 10.
+Find a bit of the tunnels story and tell it|They’re closed. The ghost stories aren’t.
+
+vcu|VCU|Richmond, VA|vcu.edu|Rodney the Ram|Richmond
+Find the best mural near campus|Stand in front of it like you’re part of it.
+Put your horns up in Monroe Park|Look very calm.
+Dress like an art student for one photo|If you are one, dress like a banker.
+Do a pep band solo|Mouth trumpet counts.
+Walk like an Egyptian by the Egyptian Building|It’s real and it’s from 1845.
+
+richmond|Richmond|Richmond, VA|richmond.edu|WebstUR the Spider|VCU
+Find a spider, real or not|You’re the only Spiders in college sports.
+Walk around Westhampton Lake and salute a goose|There was once a three legged one called Triceragoose.
+Make a web out of string|Catch a snack in it.
+Take the most brochure photo possible|This place makes it easy.
+Hang upside down, a bit|Off a bed is fine.
+
+liberty|Liberty|Lynchburg, VA|liberty.edu|Sparky|James Madison
+See if you can spot the LU on the mountain|Make it fit in your hand.
+Ski in July, or pretend|There’s a snowless slope up there. Socks on carpet works.
+Get the Freedom Tower at night|Straight lines.
+Show the most dressed up you’ve been for a class|Even if it was once.
+Do an eagle call|Loud and proud.
+
+towson|Towson|Towson, MD|towson.edu|Doc the Tiger|UMBC
+Rub the tiger, or face it down|Bronze, outside Stephens Hall.
+Take the walk across the bridge like a runway|Any walkway will do.
+Put Old Bay on something it shouldn’t be on|Eat it on camera.
+Get Stephens Hall’s clock on the hour|Put the time in the photo.
+Do the slowest tiger prowl|People should worry.
+
+umbc|UMBC|Baltimore, MD|umbc.edu|True Grit|Towson
+Rub True Grit’s nose|He’s the shiny retriever statue.
+Win as a 16 seed|Any game against someone way better. Post the result.
+Fetch something for a friend|Mouth optional. It’s a retriever school.
+Do a lap of the Loop and rate it|There’s one road and everyone knows it.
+Beat someone at chess, or lose fast|They recruit for it here.
+
+usna|Naval Academy|Annapolis, MD|usna.edu|Bill the Goat|Army
+Toss a penny at Tecumseh, or salute him|He’s the god of 2.0.
+Grease something and try to hold it|Herndon rules. Use butter and a spoon.
+Say Beat Army in the calmest voice possible|Then in the loudest.
+Fold something perfectly|A shirt, a towel. Corners matter.
+Do your best goat|Horns, stubborn, sound.
+
+usma|West Point|West Point, NY|westpoint.edu|the Mule|Navy
+Say Beat Navy at a terrible time|Quietly works too.
+Spin a spur, or anything round|Sedgwick’s spurs are for luck on finals.
+Make a bed you could bounce a coin on|Try the coin.
+Take a photo with the best river view you’ve got|Trophy Point is hard to beat.
+Stand at attention while a friend tries to break you|Film how long you last.
+
+appstate|App State|Boone, NC|appstate.edu|Yosef|East Carolina
+Do Yosef’s look|Beard, hat, pipe made of anything.
+Get the mountains behind you|Look like you live in a cabin.
+Say Appalachian the right way|Apple at chin. Correct someone.
+Lie on Sanford Mall with zero plans|Show the sky.
+Show your coldest walk to class|Wind sound included.
+
+ecu|East Carolina|Greenville, NC|ecu.edu|PeeDee the Pirate|NC State
+Hook your finger and go arrr|Do it to someone who isn’t ready.
+Raise a flag before something hard|No quarter. Any cloth works.
+Find treasure on campus|Bury a snack, draw a map, send a friend.
+Eat eastern barbecue and say why it’s better|Vinegar. Six seconds.
+Walk in like Purple Haze is playing|Fog from your phone light.
+
+charlotte|Charlotte|Charlotte, NC|charlotte.edu|Norm the Niner|App State
+Swing a pick at something|Norm’s statue has a real one. Use a spoon.
+Strike gold on campus|Find the best gold thing around.
+Ride the light rail like you’re in New York|Stare, headphones, sigh.
+Cross a bridge in the gardens and look peaceful|Any plant works at home.
+Get the skyline in one photo|Whoever’s in it has to look rich.
+
+uncw|UNC Wilmington|Wilmington, NC|uncw.edu|Sammy C. Hawk|East Carolina
+Go to Wrightsville Beach or be sad about it|Show either.
+Protect your snack from a seagull|They will win.
+Have a staring contest with a turtle|Any pond. It’ll win.
+Act out a scene, since movies shoot here|Dawson’s Creek crying counts.
+Do Sammy’s wings|Seahawk. Dive for something.
+
+elon|Elon|Elon, NC|elon.edu|the Phoenix|High Point
+Keep an acorn in your pocket all day|New students get one. Graduates get a whole tree.
+Rise from the ashes|Start under a blanket.
+Get Fonville Fountain with nobody in it|Straight lines, blue sky.
+Read one brick out loud like poetry|There are names all over campus.
+Say hi to ten people|College Coffee energy. Count the hi backs.
+
+davidson|Davidson|Davidson, NC|davidson.edu|the Wildcat|Furman
+Shoot a three like Steph|He played here. Any bin, long range.
+Leave something out and see if it’s still there|Honor code. Use a pencil, not your laptop.
+Get someone else to do your laundry|It used to be free for everyone here. Beg.
+Relax at the Lake Campus|Or a bath.
+Walk down Main Street in exactly one song|Tell us which song.
+
+cofc|Charleston|Charleston, SC|cofc.edu|Clyde the Cougar|Coastal Carolina
+Get the Cistern Yard with the trees dripping|Spanish moss does the work.
+Find the prettiest door near campus|There’s competition.
+Dodge a horse carriage or its leftovers|Film the sidestep.
+Look like old money on a porch|Ankles crossed.
+Order shrimp and grits and rate them|Any grits. Any score.
+
+coastal|Coastal Carolina|Conway, SC|coastal.edu|Chauncey|App State
+Do the Chant with your hand up|Chants up. It’s a chicken, but a fierce one.
+Find something teal|The teal field sets a high bar.
+Explain what a Chanticleer is|Six seconds. It’s from Chaucer.
+Go to the beach between classes, or act like it|Towel on the floor counts.
+Crow at sunrise|Or whenever you woke up.
+
+kennesaw|Kennesaw State|Kennesaw, GA|kennesaw.edu|Scrappy|Georgia State
+Hoot until someone hoots back|Hooty hoo.
+Find the broken globe and look worried|It’s called Spaceship Earth. It collapsed right after it opened, which was the point, some say.
+Turn your head like an owl|As far as it goes. Be nice to your neck.
+Go up Kennesaw Mountain or your stairs|Same face at the top.
+Find parking and celebrate|Full touchdown dance.
+
+gsu|Georgia State|Atlanta, GA|gsu.edu|Pounce|Georgia Southern
+Pose with a panther|There are statues around. Claws up.
+Take a photo that proves you’re downtown|No skyline allowed. Make it harder.
+Cross Hurt Park like it’s a movie scene|Slow walk, no looking back.
+Rank a lunch near campus|Price in the caption.
+Ride the Panther bus like a tour guide|Point at normal things.
+
+gasouthern|Georgia Southern|Statesboro, GA|georgiasouthern.edu|Gus|Georgia State
+Do an eagle flyover|Someone hums the music.
+Dip your hands in Eagle Creek|It’s really a ditch. That’s the point.
+Say Hail Southern to someone|See if it comes back.
+Find a turtle at Lake Ruby or Sweetheart Circle|Or the nearest thing with a shell.
+Arrive on a yellow bus, or as one|It’s how the football team shows up.
+
+fau|FAU|Boca Raton, FL|fau.edu|Owlsley|FIU
+Do Owl Fingers|Then hold them until someone asks.
+Look for a burrowing owl|They live on campus. Stay way back.
+Do homework at the beach|Get sand in it. Show us.
+Dance like you’re in the Final Four|2023 happened. Never stop.
+Hoot at a shark|There’s a shark tank here. A toy counts.
+
+utampa|Tampa|Tampa, FL|ut.edu|Spartacus|Rollins
+Get the silver minarets behind you|Plant Hall. Look like you own a palace.
+Find the Anti Gravity Rock and test it|It’s real and so is the plaque. Jump next to it.
+Dress like a pirate for no reason|Gasparilla is a lifestyle.
+Get the river and the skyline in one shot|Best one wins.
+Do a Spartan yell off campus|Six seconds.
+
+rollins|Rollins|Winter Park, FL|rollins.edu|Tommy Tar|Tampa
+Act like you just heard it’s Fox Day|Classes are cancelled. Lose it.
+Find a famous name on the Walk of Fame|Stones from all over. Stand there and act like them.
+Do nothing by Lake Virginia|Show the view.
+Look for a cat on campus|Or draw one.
+Do a sailor’s salute|He’s a Tar. That means sailor.
+
+mtsu|Middle Tennessee|Murfreesboro, TN|mtsu.edu|Lightning|Western Kentucky
+Touch the Blue Horseshoe for luck|It’s big, it’s blue, it works.
+Go around the seal|Stepping on it isn’t worth the risk.
+Record a six second hit|This is a recording school. Hum something.
+Do a horse with wings|Lightning can fly. Try.
+Leave a coin or a promise at the horseshoe|Say the promise on camera.
+
+memphis|Memphis|Memphis, TN|memphis.edu|Pouncer|Tennessee
+Find a tiger statue and match it|There are loads around the city.
+Eat ribs, dry or wet, and pick a side|Napkins don’t save you.
+Say Go Tigers Go in three voices|Whisper, normal, end of the world.
+Wait for a train and act surprised|It cuts right by campus.
+Dance on Beale Street, or in your kitchen|Six seconds.
+
+wku|Western Kentucky|Bowling Green, KY|wku.edu|Big Red|Middle Tennessee
+Do your best Big Red|He’s a red blob who eats everything. Belly slide optional.
+Climb the Hill and film your face|There’s a reason they’re the Hilltoppers.
+Wave a red towel at someone|The harder the better.
+Get up to Cherry Hall and look down|Show the whole town.
+Go caving, or sit in a dark closet|Mammoth Cave’s nearby.
+
+marshall|Marshall|Huntington, WV|marshall.edu|Marco|West Virginia
+Say We Are and wait for Marshall|Film the wait.
+Do a thundering run|One person, big sound.
+Spend a quiet minute at the Memorial Fountain|It honors the 1970 team. Say what you learned, no jokes.
+Get a hot dog with everything on it|West Virginia rules. Rate it.
+Make Old Main look like a castle|The towers help.
+
+cincinnati|Cincinnati|Cincinnati, OH|uc.edu|the Bearcat|Xavier
+Rub the lucky bearcat|There’s a bronze one by the student center.
+Slide down, or roll, on Sigma Sigma or any hill|The gentle way.
+Find the ugliest beautiful building|This campus has both. Defend it.
+Eat a three way and explain it to an outsider|It’s chili. Say that first.
+Order Graeter’s and find the biggest chunk|Show it on the spoon.
+
+miamioh|Miami of Ohio|Oxford, OH|miamioh.edu|Swoop|Ohio
+Kiss, hug or shake hands under Upham Arch|Midnight there is supposed to mean marriage.
+Dodge the seal|Step on it and you’ll fail your next exam, unless you rub the turtles.
+Rub the turtles’ heads|On the sundial. Undoes most mistakes.
+Find the most red brick in one photo|Zero sky.
+Explain that you’re not in Florida|Six seconds.
+
+ohio|Ohio|Athens, OH|ohio.edu|Rufus|Miami of Ohio
+Do Rufus versus Brutus|He once tackled him. Reenact it in slow motion, softly.
+Show the best Halloween costume you can make in five minutes|This town takes it seriously.
+Walk Court Street and pick the best thing|Food, dog or person watching.
+Get to the top of Jeff Hill and film it|It’s steep. Prove it.
+Tell the best ghost story on campus|There are plenty. Light your face from below.
+
+bgsu|Bowling Green|Bowling Green, OH|bgsu.edu|Freddie and Frieda Falcon|Toledo
+Say Ay Ziggy Zoomba|All of it, fast.
+Prove how windy and flat it is|One photo.
+Do a falcon dive|Off the ground onto a pillow.
+Appear like SICSIC|They’re masked and nobody knows who they are. Leave an encouraging sign.
+Win a hockey game with a coin|Table, two fingers, crowd noise.
+
+kentstate|Kent State|Kent, OH|kent.edu|Flash|Akron
+Get a black squirrel|They came from Canada. Closest photo wins.
+Report on what’s painted on the Rock today|Do it like the news.
+Dress for the fashion school|You have three minutes.
+Do a golden flash|Phone light, big arms.
+Visit the May 4 site and share one thing you learned|No jokes on this one.
+
+dayton|Dayton|Dayton, OH|udayton.edu|Rudy Flyer|Xavier
+Sit on a porch and wave at everybody|Porch culture is the whole point. Count the waves back.
+Get the blue chapel dome with a bird in it|Patience.
+Fly like a Wright brother|One runs, one lies on a chair.
+Leave your door open and see who comes in|A friend counts.
+Do the loudest Go Flyers in the quietest place|Then apologize.
+
+oberlin|Oberlin|Oberlin, OH|oberlin.edu|Yeobie the Squirrel|Kenyon
+Spot the white squirrel|They’re real. Any squirrel in white is art.
+Play something on any instrument|The conservatory’s listening. A cup counts.
+Rent art for your room, or fake it|Students here borrow real Picassos.
+Cook something for more people than you know|Co op rules. Two is a start.
+Make a protest sign for something tiny|Longer recess.
+
+ballstate|Ball State|Muncie, IN|bsu.edu|Charlie Cardinal|Indiana State
+Rub Frog Baby’s nose|It’s for luck on finals.
+Copy Benny|Beneficence, wings out, hand out.
+Chirp Chirp at someone|Hand sign too.
+Get Shafer Tower’s bells in a clip|Wait under it.
+Do Letterman’s desk bit|Any table. He went here.
+
+butler|Butler|Indianapolis, IN|butler.edu|Butler Blue|Xavier
+Pet or salute a bulldog|Blue’s the real one. Any will do.
+Shoot like you’re in Hoosiers|They filmed it at Hinkle. Measure the hoop.
+Look at a star from Holcomb|Or from your window. Name it.
+Walk the canal and say hi to a duck|Film its reaction.
+Nap like a bulldog|Face flat.
+
+uic|UIC|Chicago, IL|uic.edu|Sparky D. Dragon|DePaul
+Find the most concrete in one photo|Brutalist rules. No trees.
+Eat in Little Italy, Greektown or Pilsen|Pick one, defend it.
+Breathe fire|It’s a dragon. Use the cold air.
+Get the skyline from campus|Look like you’re about to run a company.
+Copy University Hall with your body|It’s wider at the top.
+
+depaul|DePaul|Chicago, IL|depaul.edu|DIBS|Loyola Chicago
+Wait for the L to drown out a sentence|Keep talking anyway.
+Sit with the priest and the students at the statue|Say something you’d never tell your professor.
+Rank a Lincoln Park snack|Price in the caption.
+Do a demon face in a blue outfit|That’s the whole mascot.
+Call dibs on something with a chair|It’s a Chicago parking thing.
+
+luc|Loyola Chicago|Chicago, IL|luc.edu|LU Wolf|DePaul
+Get the lake behind you and look deep|It’s right next to the library.
+Make a buzzer beater for Sister Jean|Any bin. Say thank you after.
+Howl at the lake|See if anything howls back.
+Get the chapel and the water in one shot|Waves are a bonus.
+Study in the glass box|Or look out of a window like you are.
+
+marquette|Marquette|Milwaukee, WI|marquette.edu|Iggy|Wisconsin
+Find the cold stone in the Joan of Arc Chapel|They say it’s colder than the ones around it.
+Ring Out Ahoya|Say it like you know what it means.
+Eat custard or cheese curds|Squeak test on camera.
+Look for Father Marquette and wave|There’s a statue. He looks busy.
+Do Iggy’s stare down|Eagle eyes. First to blink loses.
+
+wayne|Wayne State|Detroit, MI|wayne.edu|W the Warrior|Oakland
+Get the reflecting pool at McGregor in one photo|Calm face.
+Copy something at the DIA|It’s across the street.
+Order a coney and pick a side|American or Lafayette. No ties.
+Look dramatic in front of Old Main|Low angle.
+Wave at the QLine and act like it’s a parade|Someone waves back sometimes.
+
+wmich|Western Michigan|Kalamazoo, MI|wmich.edu|Buster Bronco|Central Michigan
+Row the Boat on dry land|Two people, one chair each.
+Do a bronco kick|Clear the area first.
+Climb up to Heritage Hall and show the view|East Campus hill counts double.
+Say Kalamazoo like it’s a magic word|Pull something out of a hat.
+Find the best goose at Goldsworth Pond|From far away. They remember faces.
+
+cmich|Central Michigan|Mount Pleasant, MI|cmich.edu|the loudest fan at Kelly Shorts Stadium|Western Michigan
+Find the seal at Warriner and walk around it|Better safe.
+Say Fire Up Chips over a bag of chips|Then share them.
+Look for the ghost in Warriner|Every campus has one. Point and whisper.
+Get the whole mall in one photo from up high|Any window counts.
+Win a snowball fight or a sock one|Best of three.
+
+emich|Eastern Michigan|Ypsilanti, MI|emich.edu|Swoop|Western Michigan
+Get the Water Tower with a straight face|You know the one.
+Report on what’s painted on the Kiosk|By Pray Harrold. Do it like the news.
+Do your own entrance through a brick wall|The team breaks one with a sledgehammer. Use paper.
+Find gray turf, or anything gray|The field’s called the Factory.
+Eat something in Depot Town|Rate it.
+
+gvsu|Grand Valley|Allendale, MI|gvsu.edu|Louie the Laker|Ferris State
+Cross the Little Mac Bridge like a runway|Say hi to one person on the way.
+Get the clock tower at the exact hour|Put the time in the photo.
+Win something against Ferris|Rock paper scissors with anyone who goes there.
+Go to the ravines and name one tree|From the path.
+Show how strong the wind is|Lean on it.
 `;
